@@ -1,0 +1,102 @@
+# Convenciones
+
+## Idioma
+
+| Qué | Idioma | Ejemplo |
+|---|---|---|
+| Código: variables, funciones, archivos | Inglés | `createTask` |
+| Commits y nombres de ramas | Inglés | `feat(tasks): add task form` |
+| Documentación | Español | Este archivo |
+| Textos de la interfaz | Español | "Agregar tarea" |
+
+## Código limpio
+
+- Nombres que digan qué es o qué hace: `pendingTasks`, no `data2`.
+- Funciones cortas, que hagan una sola cosa.
+- Retornos tempranos en lugar de `if` anidados.
+- Sin `any`. Si no se conoce el tipo, `unknown` y validar con Zod.
+- Sin números ni strings mágicos: `UNDO_TIMEOUT_MS`, no `5000`.
+- Los comentarios explican **por qué**. El **qué** se tiene que entender leyendo el código.
+- No duplicar lógica, pero tampoco abstraer antes de que haga falta.
+- No dejar código muerto ni comentado: para eso está git.
+
+## SOLID
+
+Se aplica con criterio. Dos principios siempre, el resto cuando aporte.
+
+### Siempre
+
+**S, responsabilidad única.** Cada módulo tiene un solo motivo para cambiar.
+- Un componente muestra UI.
+- Un store maneja estado.
+- Un repository lee y escribe datos.
+
+**D, inversión de dependencias.** El código depende de interfaces, no de implementaciones.
+
+```ts
+// Bien: el store conoce la interfaz
+const tasks = await taskRepository.findByTopic(topicId)
+
+// Mal: el store conoce SQLite
+const tasks = await db.select("SELECT * FROM tasks WHERE topic_id = $1", [topicId])
+```
+
+### Cuando aporte
+
+- **O, abierto/cerrado:** poder extender sin reescribir lo que funciona.
+- **L, sustitución de Liskov:** cualquier implementación de un repository se puede usar en lugar de otra.
+- **I, segregación de interfaces:** interfaces chicas, por ejemplo un repository por feature.
+
+No crear capas, clases o interfaces solo para cumplir con un principio.
+
+## React
+
+- Componentes funcionales y hooks.
+- Un componente por archivo, en `PascalCase.tsx`.
+- Lo que usa una sola feature vive en esa feature. Lo que usan varias, en `src/components/`.
+- Estilos con clases de Tailwind.
+- Todo componente tiene que verse bien en tema claro y en oscuro.
+
+## Tests
+
+- Se escriben **junto con** cada funcionalidad (no TDD).
+- Vitest, y Testing Library para componentes.
+- Viven en `__tests__/` dentro de su feature.
+- Se testea el comportamiento (qué ve o qué obtiene quien lo usa), no los detalles internos.
+- El nombre describe el caso: `it("hides the task after the undo timeout")`.
+
+## Git
+
+### Ramas
+
+```
+main                         ← estable, la versión que se usa
+ └── dev                     ← integración
+      ├── feat/tasks-crud    ← trabajo en curso
+      └── ...
+```
+
+- Formato: `<type>/<short-description>`, en inglés, minúsculas y con guiones.
+- Toda rama de trabajo sale de `dev` y vuelve a `dev` cuando funciona y pasan los tests. Después se borra.
+- `dev` pasa a `main` cuando hay una versión para usar, con un tag: `v0.1.0`.
+
+### Commits
+
+[Conventional Commits](https://www.conventionalcommits.org/), en inglés:
+
+```
+<type>[optional scope]: <description>
+```
+
+| Type | Para qué | Ejemplo |
+|---|---|---|
+| `feat` | Funcionalidad nueva | `feat(tasks): add task creation form` |
+| `fix` | Corrección de un bug | `fix(topics): keep empty topics visible` |
+| `refactor` | Cambio interno, mismo comportamiento | `refactor(data): extract sqlite connection` |
+| `test` | Tests | `test(projects): add repository tests` |
+| `docs` | Documentación | `docs: update project status` |
+| `style` | Formato del código | `style: run oxfmt` |
+| `build` | Build o empaquetado | `build: add rpm target` |
+| `chore` | Mantenimiento y configuración | `chore: configure oxlint` |
+
+Scopes: `projects`, `topics`, `tasks`, `data`, `ui`.

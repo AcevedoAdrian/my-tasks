@@ -1,0 +1,23 @@
+# Dependencias
+node_modules/
+
+# Builds
+dist/
+src-tauri/target/
+src-tauri/gen/schemas/
+
+# Tests
+coverage/
+
+# Entorno
+.env
+.env.*
+!.env.example
+
+# Bases de datos locales
+*.db
+*.db-shm
+*.db-wal
+
+# Logs
+*.log
