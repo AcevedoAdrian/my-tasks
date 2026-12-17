@@ -5,6 +5,7 @@ Cosas que queremos o podríamos querer **después** de la primera versión. Nada
 ## Acordado para más adelante
 
 - [ ] Prioridad de las tareas, con color
+- [ ] Estado de las tareas (por ejemplo, "En espera"), además de pendiente y completada
 - [ ] Pantalla de papelera: ver y restaurar lo borrado
 - [ ] Markdown en la descripción (probablemente requiera un paquete, consultar)
 - [ ] Versión con backend

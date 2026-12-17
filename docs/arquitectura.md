@@ -31,7 +31,7 @@ La app terminada no corre sobre Node ni sobre Bun: el frontend corre en el webvi
 
 ## Patrón
 
-- **Feature-based:** el código se agrupa por funcionalidad (`projects`, `tasks`, `tags`).
+- **Feature-based:** el código se agrupa por funcionalidad (`projects`, `tasks`, `tags`, `actors`).
 - **Repository pattern:** el acceso a los datos está detrás de una interfaz.
 
 ```
@@ -48,7 +48,7 @@ mis-tareas/
 ├── src/                        # Frontend (React + TypeScript)
 │   ├── main.tsx
 │   ├── App.tsx
-│   ├── router.tsx              # React Router: vistas Todas, proyecto y etiqueta
+│   ├── router.tsx              # React Router: vistas Todas, proyecto, etiqueta y actor
 │   ├── components/             # UI reutilizable: Button, Modal, Checkbox
 │   ├── layouts/
 │   │   └── MainLayout.tsx      # Sidebar + contenido
@@ -59,7 +59,8 @@ mis-tareas/
 │   │   │   ├── types.ts        # Schemas de Zod y tipos
 │   │   │   └── __tests__/
 │   │   ├── tasks/              # Misma forma
-│   │   └── tags/               # Misma forma
+│   │   ├── tags/               # Misma forma
+│   │   └── actors/             # Misma forma
 │   ├── data/
 │   │   ├── repository.ts       # Interfaz: qué se puede hacer con los datos
 │   │   └── sqlite/             # Implementación con Tauri + SQLite
@@ -90,24 +91,32 @@ mis-tareas/
 ## Modelo de datos
 
 ```
-projects                  tasks                        task_tags           tags
-────────────────          ──────────────────           ────────────        ────────────────
-id          UUID  ◄────── project_id                   task_id  ──► tasks  id          UUID
-name                      id            UUID           tag_id   ──► tags   name
-created_at                title                                            color
-updated_at                description   opcional       PK (task_id,        created_at
-deleted_at  opcional      completed_at  opcional           tag_id)         updated_at
-                          created_at                                       deleted_at  opcional
-                          updated_at
-                          deleted_at    opcional
+projects                  tasks                        task_tags             tags
+────────────────          ──────────────────           ──────────────        ────────────────
+id          UUID  ◄────── project_id                   task_id   ──► tasks   id          UUID
+name                      id            UUID           tag_id    ──► tags    name
+created_at                title                        PK (task_id, tag_id)  color
+updated_at                description   opcional                             created_at
+deleted_at  opcional      as_number     opcional                             updated_at
+                          as_year       opcional                             deleted_at  opcional
+                          completed_at  opcional
+                          created_at                   task_actors           actors
+                          updated_at                   ──────────────        ────────────────
+                          deleted_at    opcional       task_id   ──► tasks   id          UUID
+                                                       actor_id  ──► actors  name
+                                                       PK (task_id,          created_at
+                                                           actor_id)         updated_at
+                                                                             deleted_at  opcional
 ```
 
 - Toda tarea pertenece a un proyecto: `tasks.project_id` es obligatorio. Mover una tarea = cambiar su `project_id`.
 - El proyecto por defecto "Sin proyecto" se inserta en la migración inicial con un UUID fijo. No se puede renombrar ni borrar.
 - `task_tags` relaciona tareas con etiquetas (muchos a muchos).
+- `task_actors` relaciona tareas con actores (muchos a muchos).
+- `as_number` y `as_year` forman la Actuación simple. Están los dos o ninguno.
 - `completed_at` vacío = pendiente. Con fecha = completada en ese momento.
 - `deleted_at` vacío = activo. Con fecha = en la papelera.
-- `projects.name` es único, y `tags.name` es único sin distinguir mayúsculas de minúsculas. La unicidad se aplica solo a los registros no borrados, para poder volver a usar el nombre de algo que está en la papelera.
+- `projects.name` es único. `tags.name` y `actors.name` son únicos sin distinguir mayúsculas de minúsculas. La unicidad se aplica solo a los registros no borrados, para poder volver a usar el nombre de algo que está en la papelera.
 - Los cambios de esquema se hacen con una migración nueva. Una migración ya aplicada no se edita.
 
 ## Validación

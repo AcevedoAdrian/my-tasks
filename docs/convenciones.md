@@ -99,4 +99,4 @@ main                         ← estable, la versión que se usa
 | `build` | Build o empaquetado | `build: add rpm target` |
 | `chore` | Mantenimiento y configuración | `chore: configure oxlint` |
 
-Scopes: `projects`, `tasks`, `tags`, `data`, `ui`.
+Scopes: `projects`, `tasks`, `tags`, `actors`, `data`, `ui`.

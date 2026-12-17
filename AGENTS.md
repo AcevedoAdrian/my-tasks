@@ -40,3 +40,4 @@ Reglas para trabajar en `mis-tareas`, una app de escritorio de tareas (Tauri 2 +
 - `docs/decisiones/005-borrado-logico.md`: por qué `deleted_at` y UUID
 - `docs/decisiones/006-etiquetas-en-lugar-de-temas.md`: por qué etiquetas en lugar de temas
 - `docs/decisiones/007-proyecto-por-defecto.md`: por qué existe el proyecto "Sin proyecto"
+- `docs/decisiones/008-actores-como-campo-propio.md`: por qué los actores no son etiquetas

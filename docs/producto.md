@@ -22,6 +22,8 @@ Desarrollo                                   ← PROYECTO (project)
 - Un **proyecto** tiene muchas tareas. Cada tarea pertenece a **un solo** proyecto. Si no se elige ninguno, va a **Sin proyecto**.
 - Una **tarea** tiene un título y, opcionalmente, una descripción.
 - Una **etiqueta** clasifica tareas. Una tarea puede tener varias o ninguna.
+- Un **actor** es un área que tiene que ver con la tarea, por ejemplo "Dirección de BB". Una tarea puede tener varios o ninguno.
+- Una tarea puede tener el número de **Actuación simple (A/S)** de la nota que la originó, con formato `número/año`.
 - Las etiquetas son **compartidas** entre todos los proyectos: "Web" se crea una vez y se usa en cualquiera.
 
 ## Qué hace (primera versión)
@@ -55,6 +57,20 @@ Desarrollo                                   ← PROYECTO (project)
 - Al elegir una etiqueta en la barra lateral se ven sus tareas de **todos los proyectos**.
 - Al borrar una se pide confirmación: "Se va a quitar de N tareas". Las tareas no se borran.
 
+### Actores
+- Guardan qué áreas tienen que ver con la tarea. Son un campo propio, separado de las etiquetas, para que las áreas no llenen la lista de etiquetas.
+- Son compartidos entre todos los proyectos y no tienen color.
+- No puede haber dos actores con el mismo nombre, sin distinguir mayúsculas de minúsculas.
+- Se crean escribiéndolos en el bloc de la tarea. Se pueden renombrar y borrar.
+- Al borrar uno se pide confirmación: "Se va a quitar de N tareas". Las tareas no se borran.
+- En la barra lateral ocupan **una sola línea**, "Actores", que abre la lista con un buscador. Al elegir uno se ven sus tareas de todos los proyectos.
+- Las empresas a las que se remite un pedido **no** son actores: se cargan como etiquetas.
+
+### Actuación simple (A/S)
+- Campo opcional de la tarea: número y año, por separado. El año viene cargado con el actual.
+- Una tarea tiene como máximo una A/S.
+- **No se muestra en los listados**, solo al entrar a la tarea.
+
 ### Tareas
 - Crear, editar y borrar. Se pueden crear desde cualquier vista, eligiendo el proyecto.
 - Título obligatorio. Descripción opcional, en texto simple respetando saltos de línea.
@@ -71,22 +87,24 @@ Desarrollo                                   ← PROYECTO (project)
 - Destildarla la devuelve a pendientes.
 
 ### Borrar
-- Borrar no elimina de verdad: el registro se marca como borrado (papelera). Vale para proyectos, tareas y etiquetas.
+- Borrar no elimina de verdad: el registro se marca como borrado (papelera). Vale para proyectos, tareas, etiquetas y actores.
 - **Completada** ("ya lo hice") y **borrada** ("no la quiero") son cosas distintas.
 - La pantalla para ver y restaurar la papelera queda para más adelante.
 
 ## Interfaz
 
-- Izquierda: la vista **Todas**, los proyectos y las etiquetas. Derecha: las tareas de lo que esté elegido.
+- Izquierda: la vista **Todas**, **Actores**, los proyectos y las etiquetas. Derecha: las tareas de lo que esté elegido.
 - Tema claro y oscuro. Por defecto sigue el del sistema.
 - La app abre siempre en **Todas**.
 
 ### Cómo se muestra cada tarea
 
+Los actores tienen la misma vista que una etiqueta. La A/S no aparece en ningún listado.
+
 | Vista | Línea 1 | Línea 2 | Línea 3 |
 |---|---|---|---|
 | Todas | Título | Proyecto | Etiquetas |
-| Una etiqueta | Título | Proyecto | Etiquetas |
+| Una etiqueta o un actor | Título | Proyecto | Etiquetas |
 | Un proyecto | Título | Etiquetas | |
 
 Si la tarea no tiene etiquetas, esa línea no aparece. El `▾` despliega la descripción y solo aparece si la tarea tiene una.
@@ -100,6 +118,7 @@ Todas las tareas, independientemente del proyecto y de las etiquetas.
 │ Mis tareas          │  Todas las tareas                      │
 │                     │                                        │
 │ ▌Todas         11   │  + Agregar tarea                       │
+│  👥 Actores         │                                        │
 │                     │                                        │
 │ PROYECTOS           │  [ ] Llamar al proveedor               │
 │  📥 Sin proyecto  2 │      📥 Sin proyecto                   │
@@ -126,6 +145,7 @@ No repite el nombre del proyecto en cada tarea. Arriba se puede filtrar por etiq
 │ Mis tareas          │  📁 Desarrollo                  ✎  🗑  │
 │                     │  Filtrar: [Todas] [Web] [Correo]       │
 │  Todas         11   │                                        │
+│  👥 Actores         │                                        │
 │                     │  + Agregar tarea                       │
 │ PROYECTOS           │                                        │
 │  📥 Sin proyecto  2 │  [ ] Revisar antispam                  │
@@ -150,6 +170,7 @@ No repite el nombre del proyecto en cada tarea. Arriba se puede filtrar por etiq
 │ Mis tareas          │  ● Web                          ✎  🗑  │
 │                     │                                        │
 │  Todas         11   │  + Agregar tarea                       │
+│  👥 Actores         │                                        │
 │                     │                                        │
 │ PROYECTOS           │  [ ] Configurar proxy               ▾  │
 │  📥 Sin proyecto  2 │      📁 Infraestructura                │
@@ -185,26 +206,28 @@ Se hace en la misma pantalla, dentro de la lista, como un bloc de notas. Editar 
 │                                              │
 │ ──────────────────────────────────────────── │
 │ 📁 Desarrollo ▾                              │  ← proyecto
-│ [Web ✕] [Seguridad ✕]  Agregar etiqueta...   │  ← etiquetas (opcional)
+│ 👥 [Dirección BB ✕]  Agregar actor...        │  ← actores (opcional)
+│ 🏷️ [Web ✕]  Agregar etiqueta...              │  ← etiquetas (opcional)
+│ 📄 A/S  [ 1234 ] / [ 2026 ]                  │  ← actuación simple (opcional)
 │                                              │
 │                         Cancelar   [Guardar] │
 └──────────────────────────────────────────────┘
 ```
 
 El selector de proyecto viene preseleccionado según dónde se esté:
-- En **Todas** o en una etiqueta: **Sin proyecto**.
+- En **Todas**, en una etiqueta o en un actor: **Sin proyecto**.
 - Dentro de un proyecto: ese proyecto.
 
 | Tecla | Acción |
 |---|---|
 | `Enter` en el título | Guardar |
-| `Tab` | Pasar al campo siguiente: título → descripción → proyecto → etiquetas |
+| `Tab` | Pasar al campo siguiente: título → descripción → proyecto → actores → etiquetas → A/S |
 | `Enter` en la descripción | Salto de línea |
-| `Enter` en etiquetas | Agregar la etiqueta escrita o sugerida. Si no existe, la crea |
+| `Enter` en actores o en etiquetas | Agregar lo escrito o lo sugerido. Si no existe, lo crea |
 | `Ctrl + Enter` | Guardar |
 | `Esc` | Cancelar |
 
-La descripción crece mientras se escribe, hasta un alto máximo; después tiene scroll. El campo de etiquetas autocompleta con las que ya existen.
+La descripción crece mientras se escribe, hasta un alto máximo; después tiene scroll. Los campos de actores y de etiquetas autocompletan con lo que ya existe.
 
 ## Qué NO hace (por ahora)
 
