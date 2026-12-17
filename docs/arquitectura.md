@@ -94,27 +94,28 @@ mis-tareas/
 ## Modelo de datos
 
 ```
-projects                  tasks                        task_tags             tags
-────────────────          ──────────────────           ──────────────        ────────────────
-id          UUID  ◄────── project_id                   task_id   ──► tasks   id          UUID
-name                      id            UUID           tag_id    ──► tags    name
-created_at                title                        PK (task_id, tag_id)  color
-updated_at                description   opcional                             created_at
-deleted_at  opcional      as_number     opcional                             updated_at
-                          as_year       opcional                             deleted_at  opcional
-                          completed_at  opcional
+projects                  tasks                        task_tags                tags
+────────────────          ──────────────────           ────────────────────     ────────────────
+id          UUID  ◄────── project_id                   task_id     ──► tasks    id          UUID
+name                      id            UUID           tag_id      ──► tags     name
+name_key                  title                        created_at               name_key
+created_at                description   opcional       updated_at               color
+updated_at                as_number     opcional       deleted_at  opcional     created_at
+deleted_at  opcional      as_year       opcional       PK (task_id, tag_id)     updated_at
+                          completed_at  opcional                                deleted_at  opcional
                           created_at
                           updated_at
                           deleted_at    opcional
 
 
 actor_types               actors                       task_actors
-────────────────          ──────────────────           ──────────────────
-id          UUID  ◄────── type_id                      task_id   ──► tasks
+────────────────          ──────────────────           ────────────────────
+id          UUID  ◄────── type_id                      task_id     ──► tasks
 name                      id            UUID  ◄─────── actor_id
-created_at                name                         PK (task_id, actor_id)
-updated_at                created_at
-deleted_at  opcional      updated_at
+name_key                  name                         created_at
+created_at                name_key                     updated_at
+updated_at                created_at                   deleted_at  opcional
+deleted_at  opcional      updated_at                   PK (task_id, actor_id)
                           deleted_at    opcional
 ```
 
@@ -126,7 +127,9 @@ deleted_at  opcional      updated_at
 - `as_number` y `as_year` forman la Actuación simple. Están los dos o ninguno.
 - `completed_at` vacío = pendiente. Con fecha = completada en ese momento.
 - `deleted_at` vacío = activo. Con fecha = en la papelera.
-- `projects.name` es único. Sin distinguir mayúsculas de minúsculas, también son únicos `tags.name`, `actor_types.name` y la combinación de `actors.type_id` + `actors.name`. La unicidad se aplica solo a los registros no borrados, para poder volver a usar el nombre de algo que está en la papelera.
+- Quitarle una etiqueta o un actor a una tarea marca `deleted_at` en la fila de `task_tags` o `task_actors`. Volver a asignarlo limpia ese `deleted_at`, porque la fila ya existe.
+- `name` guarda el nombre como se escribió y `name_key` su versión para comparar: en minúsculas y sin tildes, conservando la `ñ`. Se calcula en TypeScript. Ver `decisiones/009-nombres-unicos.md`.
+- Son únicos `projects.name_key`, `tags.name_key`, `actor_types.name_key` y la combinación de `actors.type_id` + `actors.name_key`. La unicidad se aplica solo a los registros no borrados, para poder volver a usar el nombre de algo que está en la papelera.
 - Los cambios de esquema se hacen con una migración nueva. Una migración ya aplicada no se edita.
 
 ## Validación

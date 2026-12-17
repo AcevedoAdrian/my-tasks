@@ -19,5 +19,5 @@ SQLite con `@tauri-apps/plugin-sql`, escribiendo el SQL a mano. Sin Drizzle.
 
 ## Consecuencias
 
-- El SQL queda encerrado en `src/data/sqlite/`.
+- Las consultas quedan encerradas en `src/data/sqlite/`. Las migraciones, que también son SQL, van en `src-tauri/migrations/`.
 - Las filas que devuelve la base se validan con Zod, porque no hay un ORM que las tipe.

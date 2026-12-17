@@ -30,7 +30,7 @@ Desarrollo                                   ← PROYECTO (project)
 
 ### Proyectos
 - Crear, renombrar y borrar.
-- No puede haber dos proyectos con el mismo nombre.
+- No puede haber dos proyectos con el mismo nombre, sin distinguir mayúsculas ni tildes.
 - **Sin proyecto** es el proyecto por defecto, equivalente a la "Bandeja de entrada" de Super Productivity:
   - Existe siempre: se crea solo la primera vez que se abre la app.
   - Está fijo arriba de la lista de proyectos.
@@ -52,7 +52,7 @@ Desarrollo                                   ← PROYECTO (project)
 
 ### Etiquetas
 - Crear, renombrar, cambiar el color y borrar. Se administran desde la barra lateral.
-- No puede haber dos etiquetas con el mismo nombre, sin distinguir mayúsculas de minúsculas.
+- No puede haber dos etiquetas con el mismo nombre, sin distinguir mayúsculas ni tildes: "Área", "area" y "AREA" son la misma. La `ñ` sí se distingue de la `n`.
 - El color se elige de una paleta fija, con colores que funcionen en tema claro y oscuro.
 - Al elegir una etiqueta en la barra lateral se ven sus tareas de **todos los proyectos**.
 - Al borrar una se pide confirmación: "Se va a quitar de N tareas". Las tareas no se borran.
@@ -62,7 +62,7 @@ Desarrollo                                   ← PROYECTO (project)
 - Cada actor tiene un **tipo**, que se elige de una lista, y un **nombre**.
 - La app viene con los tipos **Dirección**, **Área** y **Prosecretaría**. Se pueden agregar otros (Secretaría, Departamento, etc.).
 - Son compartidos entre todos los proyectos y no tienen color.
-- No puede haber dos actores con el mismo tipo y nombre, sin distinguir mayúsculas de minúsculas. Sí "Dirección · Compras" y "Área · Compras".
+- No puede haber dos actores con el mismo tipo y nombre, sin distinguir mayúsculas ni tildes. Sí "Dirección · Compras" y "Área · Compras".
 - Se crean desde el bloc de la tarea: el campo autocompleta con los que ya existen y, si no está, ofrece crearlo pidiendo tipo y nombre. Se pueden editar y borrar.
 - Al borrar uno se pide confirmación: "Se va a quitar de N tareas". Las tareas no se borran.
 - En la barra lateral ocupan **una sola línea**, "Actores", que abre la lista agrupada por tipo y con un buscador. Al elegir uno se ven sus tareas de todos los proyectos.
