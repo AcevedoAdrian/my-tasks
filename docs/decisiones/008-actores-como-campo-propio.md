@@ -21,6 +21,7 @@ Las empresas a las que se remiten los pedidos quedan como etiquetas.
 
 ## Consecuencias
 
-- Hacen falta dos tablas más: `actors` y la intermedia `task_actors`.
+- Un actor se guarda como tipo + nombre (`Dirección · Sistemas`), en lugar de un solo texto. Permite agruparlos por tipo y reduce los duplicados por escribirlos distinto.
+- Hacen falta tres tablas más: `actor_types`, `actors` y la intermedia `task_actors`.
 - En la barra lateral ocupan una sola línea, sin importar cuántos actores haya.
 - Acá nos apartamos de Super Productivity, que no tiene campos personalizados.

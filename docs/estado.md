@@ -29,7 +29,7 @@ Una rama por etapa, en este orden:
 - [ ] 3. `feat/projects-crud`: sidebar y CRUD de proyectos, con el proyecto por defecto "Sin proyecto" y la opción de mover o borrar sus tareas al borrar un proyecto
 - [ ] 4. `feat/tags`: CRUD de etiquetas con color, filtro en el proyecto y vista por etiqueta
 - [ ] 5. `feat/tasks-crud`: vista Todas, bloc para crear y editar con selector de proyecto y campo A/S, completar con Deshacer, mover de proyecto, estados vacíos
-- [ ] 6. `feat/actors`: campo Actores en la tarea, lista con buscador y vista por actor
+- [ ] 6. `feat/actors`: campo Actores en la tarea, tipos de actor, lista agrupada por tipo con buscador y vista por actor
 - [ ] 7. `feat/theme`: revisión final de tema claro y oscuro, siguiendo el del sistema
 - [ ] 8. `build/rpm-package`: generar e instalar el `.rpm` en Fedora, tag `v0.1.0`
 

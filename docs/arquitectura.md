@@ -100,23 +100,30 @@ updated_at                description   opcional                             cre
 deleted_at  opcional      as_number     opcional                             updated_at
                           as_year       opcional                             deleted_at  opcional
                           completed_at  opcional
-                          created_at                   task_actors           actors
-                          updated_at                   ──────────────        ────────────────
-                          deleted_at    opcional       task_id   ──► tasks   id          UUID
-                                                       actor_id  ──► actors  name
-                                                       PK (task_id,          created_at
-                                                           actor_id)         updated_at
-                                                                             deleted_at  opcional
+                          created_at
+                          updated_at
+                          deleted_at    opcional
+
+
+actor_types               actors                       task_actors
+────────────────          ──────────────────           ──────────────────
+id          UUID  ◄────── type_id                      task_id   ──► tasks
+name                      id            UUID  ◄─────── actor_id
+created_at                name                         PK (task_id, actor_id)
+updated_at                created_at
+deleted_at  opcional      updated_at
+                          deleted_at    opcional
 ```
 
 - Toda tarea pertenece a un proyecto: `tasks.project_id` es obligatorio. Mover una tarea = cambiar su `project_id`.
 - El proyecto por defecto "Sin proyecto" se inserta en la migración inicial con un UUID fijo. No se puede renombrar ni borrar.
 - `task_tags` relaciona tareas con etiquetas (muchos a muchos).
+- Cada actor tiene un tipo (`actors.type_id`). Los tipos iniciales (Dirección, Área, Prosecretaría) se insertan en la migración inicial.
 - `task_actors` relaciona tareas con actores (muchos a muchos).
 - `as_number` y `as_year` forman la Actuación simple. Están los dos o ninguno.
 - `completed_at` vacío = pendiente. Con fecha = completada en ese momento.
 - `deleted_at` vacío = activo. Con fecha = en la papelera.
-- `projects.name` es único. `tags.name` y `actors.name` son únicos sin distinguir mayúsculas de minúsculas. La unicidad se aplica solo a los registros no borrados, para poder volver a usar el nombre de algo que está en la papelera.
+- `projects.name` es único. Sin distinguir mayúsculas de minúsculas, también son únicos `tags.name`, `actor_types.name` y la combinación de `actors.type_id` + `actors.name`. La unicidad se aplica solo a los registros no borrados, para poder volver a usar el nombre de algo que está en la papelera.
 - Los cambios de esquema se hacen con una migración nueva. Una migración ya aplicada no se edita.
 
 ## Validación

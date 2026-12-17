@@ -22,7 +22,7 @@ Desarrollo                                   ← PROYECTO (project)
 - Un **proyecto** tiene muchas tareas. Cada tarea pertenece a **un solo** proyecto. Si no se elige ninguno, va a **Sin proyecto**.
 - Una **tarea** tiene un título y, opcionalmente, una descripción.
 - Una **etiqueta** clasifica tareas. Una tarea puede tener varias o ninguna.
-- Un **actor** es un área que tiene que ver con la tarea, por ejemplo "Dirección de BB". Una tarea puede tener varios o ninguno.
+- Un **actor** es una dirección, área, prosecretaría, etc. que tiene que ver con la tarea. Tiene un **tipo** y un **nombre**: `Dirección · Sistemas`. Una tarea puede tener varios o ninguno.
 - Una tarea puede tener el número de **Actuación simple (A/S)** de la nota que la originó, con formato `número/año`.
 - Las etiquetas son **compartidas** entre todos los proyectos: "Web" se crea una vez y se usa en cualquiera.
 
@@ -58,13 +58,40 @@ Desarrollo                                   ← PROYECTO (project)
 - Al borrar una se pide confirmación: "Se va a quitar de N tareas". Las tareas no se borran.
 
 ### Actores
-- Guardan qué áreas tienen que ver con la tarea. Son un campo propio, separado de las etiquetas, para que las áreas no llenen la lista de etiquetas.
+- Guardan qué direcciones, áreas, prosecretarías, etc. tienen que ver con la tarea. Son un campo propio, separado de las etiquetas, para que no llenen la lista de etiquetas.
+- Cada actor tiene un **tipo**, que se elige de una lista, y un **nombre**.
+- La app viene con los tipos **Dirección**, **Área** y **Prosecretaría**. Se pueden agregar otros (Secretaría, Departamento, etc.).
 - Son compartidos entre todos los proyectos y no tienen color.
-- No puede haber dos actores con el mismo nombre, sin distinguir mayúsculas de minúsculas.
-- Se crean escribiéndolos en el bloc de la tarea. Se pueden renombrar y borrar.
+- No puede haber dos actores con el mismo tipo y nombre, sin distinguir mayúsculas de minúsculas. Sí "Dirección · Compras" y "Área · Compras".
+- Se crean desde el bloc de la tarea: el campo autocompleta con los que ya existen y, si no está, ofrece crearlo pidiendo tipo y nombre. Se pueden editar y borrar.
 - Al borrar uno se pide confirmación: "Se va a quitar de N tareas". Las tareas no se borran.
-- En la barra lateral ocupan **una sola línea**, "Actores", que abre la lista con un buscador. Al elegir uno se ven sus tareas de todos los proyectos.
+- En la barra lateral ocupan **una sola línea**, "Actores", que abre la lista agrupada por tipo y con un buscador. Al elegir uno se ven sus tareas de todos los proyectos.
 - Las empresas a las que se remite un pedido **no** son actores: se cargan como etiquetas.
+
+```
+👥 Actores          Buscar...
+
+▼ Dirección
+    Sistemas           4
+    Personal           2
+▼ Área
+    Compras            7
+▼ Prosecretaría
+    Legislativa        1
+```
+
+Al crear uno que no existe:
+
+```
+┌─────────────────────────────┐
+│ Nuevo actor                 │
+│                             │
+│ Tipo    [ Prosecretaría ▾ ] │
+│ Nombre  [ Legislativa     ] │
+│                             │
+│          Cancelar   [Crear] │
+└─────────────────────────────┘
+```
 
 ### Actuación simple (A/S)
 - Campo opcional de la tarea: número y año, por separado. El año viene cargado con el actual.
@@ -208,7 +235,7 @@ Para **entrar a una tarea** se hace click sobre ella: se abre ese mismo bloc, ah
 │                                              │
 │ ──────────────────────────────────────────── │
 │ 📁 Desarrollo ▾                              │  ← proyecto
-│ 👥 [Dirección BB ✕]  Agregar actor...        │  ← actores (opcional)
+│ 👥 [Dirección · BB ✕]  Agregar actor...      │  ← actores (opcional)
 │ 🏷️ [Web ✕]  Agregar etiqueta...              │  ← etiquetas (opcional)
 │ 📄 A/S  [ 1234 ] / [ 2026 ]                  │  ← actuación simple (opcional)
 │                                              │
@@ -225,7 +252,8 @@ El selector de proyecto viene preseleccionado según dónde se esté:
 | `Enter` en el título | Guardar |
 | `Tab` | Pasar al campo siguiente: título → descripción → proyecto → actores → etiquetas → A/S |
 | `Enter` en la descripción | Salto de línea |
-| `Enter` en actores o en etiquetas | Agregar lo escrito o lo sugerido. Si no existe, lo crea |
+| `Enter` en actores | Agregar el actor sugerido. Si no existe, abre "Nuevo actor" |
+| `Enter` en etiquetas | Agregar la etiqueta escrita o sugerida. Si no existe, la crea |
 | `Ctrl + Enter` | Guardar |
 | `Esc` | Cancelar |
 
