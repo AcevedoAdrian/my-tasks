@@ -1,14 +1,12 @@
 # Mis tareas
 
-Aplicación de escritorio para Fedora que permite llevar las tareas de trabajo organizadas en **proyectos**, **temas** y **tareas**.
+Aplicación de escritorio para Fedora que permite llevar las tareas de trabajo organizadas en **proyectos** y **tareas**, clasificadas con **etiquetas**.
 
 ```
-Desarrollo                  ← proyecto
-├── Web                     ← tema
-│   ├── [✓] Actualizar SSL  ← tarea
-│   └── [ ] Migrar landing
-└── Correo
-    └── [ ] Revisar antispam
+Desarrollo                                  ← proyecto
+├── [✓] Actualizar SSL    [Web] [Seguridad] ← tarea con etiquetas
+├── [ ] Migrar landing    [Web]
+└── [ ] Revisar antispam  [Correo]
 ```
 
 ## Estado

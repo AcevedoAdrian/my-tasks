@@ -31,7 +31,7 @@ La app terminada no corre sobre Node ni sobre Bun: el frontend corre en el webvi
 
 ## Patrón
 
-- **Feature-based:** el código se agrupa por funcionalidad (`projects`, `topics`, `tasks`).
+- **Feature-based:** el código se agrupa por funcionalidad (`projects`, `tasks`, `tags`).
 - **Repository pattern:** el acceso a los datos está detrás de una interfaz.
 
 ```
@@ -48,7 +48,7 @@ mis-tareas/
 ├── src/                        # Frontend (React + TypeScript)
 │   ├── main.tsx
 │   ├── App.tsx
-│   ├── router.tsx              # React Router
+│   ├── router.tsx              # React Router: vista de proyecto y vista de etiqueta
 │   ├── components/             # UI reutilizable: Button, Modal, Checkbox
 │   ├── layouts/
 │   │   └── MainLayout.tsx      # Sidebar + contenido
@@ -58,8 +58,8 @@ mis-tareas/
 │   │   │   ├── store.ts        # Zustand
 │   │   │   ├── types.ts        # Schemas de Zod y tipos
 │   │   │   └── __tests__/
-│   │   ├── topics/             # Misma forma
-│   │   └── tasks/              # Misma forma
+│   │   ├── tasks/              # Misma forma
+│   │   └── tags/               # Misma forma
 │   ├── data/
 │   │   ├── repository.ts       # Interfaz: qué se puede hacer con los datos
 │   │   └── sqlite/             # Implementación con Tauri + SQLite
@@ -90,22 +90,23 @@ mis-tareas/
 ## Modelo de datos
 
 ```
-projects                topics                  tasks
-──────────────          ──────────────          ──────────────────
-id           UUID  ◄─┐  id           UUID  ◄─┐  id            UUID
-name                 └─ project_id           └─ topic_id
-created_at              name                    title
-updated_at              created_at              description   opcional
-deleted_at   opcional   updated_at              completed_at  opcional
-                        deleted_at   opcional   created_at
-                                                updated_at
-                                                deleted_at    opcional
+projects                  tasks                        task_tags           tags
+────────────────          ──────────────────           ────────────        ────────────────
+id          UUID  ◄────── project_id                   task_id  ──► tasks  id          UUID
+name                      id            UUID           tag_id   ──► tags   name
+created_at                title                                            color
+updated_at                description   opcional       PK (task_id,        created_at
+deleted_at  opcional      completed_at  opcional           tag_id)         updated_at
+                          created_at                                       deleted_at  opcional
+                          updated_at
+                          deleted_at    opcional
 ```
 
+- Toda tarea pertenece a un proyecto: `tasks.project_id` es obligatorio. Mover una tarea = cambiar su `project_id`.
+- `task_tags` relaciona tareas con etiquetas (muchos a muchos).
 - `completed_at` vacío = pendiente. Con fecha = completada en ese momento.
 - `deleted_at` vacío = activo. Con fecha = en la papelera.
-- Mover una tarea de tema = cambiar su `topic_id`.
-- `projects.name` es único, y `topics.name` es único dentro de un `project_id`. La unicidad se aplica solo a los registros no borrados, para poder volver a usar el nombre de algo que está en la papelera.
+- `projects.name` es único, y `tags.name` es único sin distinguir mayúsculas de minúsculas. La unicidad se aplica solo a los registros no borrados, para poder volver a usar el nombre de algo que está en la papelera.
 - Los cambios de esquema se hacen con una migración nueva. Una migración ya aplicada no se edita.
 
 ## Validación

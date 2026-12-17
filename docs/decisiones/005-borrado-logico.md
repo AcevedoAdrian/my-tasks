@@ -15,6 +15,7 @@ Se quiere poder recuperar algo borrado por error, y a futuro sincronizar con un 
 
 ## Consecuencias
 
-- Todas las consultas normales tienen que excluir lo borrado (`deleted_at IS NULL`), incluido lo que cuelga de un proyecto o tema borrado.
+- Todas las consultas normales tienen que excluir lo borrado (`deleted_at IS NULL`), incluidas las tareas de un proyecto borrado.
+- Una etiqueta borrada no se muestra en las tareas. Sus filas en `task_tags` se conservan, para poder restaurarla con sus asignaciones.
 - Las restricciones de nombre único tienen que ignorar los registros borrados.
 - La pantalla de papelera se puede agregar después sin cambiar el modelo.

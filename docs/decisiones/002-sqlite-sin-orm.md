@@ -5,7 +5,7 @@
 
 ## Contexto
 
-Hay que guardar proyectos, temas y tareas localmente. Se evaluó usar Drizzle, con la condición de sumarlo solo si fuera necesario.
+Hay que guardar proyectos, tareas y etiquetas localmente. Se evaluó usar Drizzle, con la condición de sumarlo solo si fuera necesario.
 
 ## Decisión
 
@@ -13,7 +13,7 @@ SQLite con `@tauri-apps/plugin-sql`, escribiendo el SQL a mano. Sin Drizzle.
 
 ## Por qué
 
-- Son tres tablas con consultas simples.
+- Son cuatro tablas con consultas simples.
 - Drizzle con Tauri suma configuración.
 - Escribir el SQL permite aprenderlo.
 

@@ -13,6 +13,8 @@ Cosas que queremos o podríamos querer **después** de la primera versión. Nada
 ## Ideas sin decidir
 
 - [ ] Reordenar tareas arrastrándolas
+- [ ] Escribir `#etiqueta` en el título para asignarla
+- [ ] Agrupar las tareas de un proyecto por etiqueta, como opción de vista
 - [ ] Vista "Hoy"
 - [ ] Tareas que se repiten
 - [ ] Búsqueda y filtros

@@ -35,10 +35,10 @@ Se aplica con criterio. Dos principios siempre, el resto cuando aporte.
 
 ```ts
 // Bien: el store conoce la interfaz
-const tasks = await taskRepository.findByTopic(topicId)
+const tasks = await taskRepository.findByProject(projectId)
 
 // Mal: el store conoce SQLite
-const tasks = await db.select("SELECT * FROM tasks WHERE topic_id = $1", [topicId])
+const tasks = await db.select("SELECT * FROM tasks WHERE project_id = $1", [projectId])
 ```
 
 ### Cuando aporte
@@ -91,7 +91,7 @@ main                         ← estable, la versión que se usa
 | Type | Para qué | Ejemplo |
 |---|---|---|
 | `feat` | Funcionalidad nueva | `feat(tasks): add task creation form` |
-| `fix` | Corrección de un bug | `fix(topics): keep empty topics visible` |
+| `fix` | Corrección de un bug | `fix(tags): prevent duplicate tag names` |
 | `refactor` | Cambio interno, mismo comportamiento | `refactor(data): extract sqlite connection` |
 | `test` | Tests | `test(projects): add repository tests` |
 | `docs` | Documentación | `docs: update project status` |
@@ -99,4 +99,4 @@ main                         ← estable, la versión que se usa
 | `build` | Build o empaquetado | `build: add rpm target` |
 | `chore` | Mantenimiento y configuración | `chore: configure oxlint` |
 
-Scopes: `projects`, `topics`, `tasks`, `data`, `ui`.
+Scopes: `projects`, `tasks`, `tags`, `data`, `ui`.
