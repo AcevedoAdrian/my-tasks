@@ -4,7 +4,7 @@
 
 ## En curso
 
-Revisión de la documentación inicial, en la rama `docs/initial-documentation`. **No se empieza con el código hasta que esté aprobada.**
+Etapa 1, proyecto base, en la rama `chore/project-setup`. Lista para probar; falta la revisión antes de llevarla a `dev`.
 
 ## Hecho
 
@@ -19,12 +19,13 @@ Revisión de la documentación inicial, en la rama `docs/initial-documentation`.
 - [x] Cambio de modelo antes de programar: los temas pasan a ser etiquetas → `decisiones/006-etiquetas-en-lugar-de-temas.md`
 - [x] Definición de la vista Todas y del proyecto por defecto → `producto.md`, `decisiones/007-proyecto-por-defecto.md`
 - [x] Definición de Actores y Actuación simple → `producto.md`, `decisiones/008-actores-como-campo-propio.md`
+- [x] Documentación inicial aprobada
+- [x] Etapa 1: Tauri + React + Vite + Tailwind, con Oxlint, Oxfmt y Vitest. Los comandos están en el `README.md`. Se instalaron solo los paquetes que usa esta etapa; el resto se suma en la etapa que lo necesite. El ícono es provisorio (`src-tauri/icons/icon.svg`)
 
 ## Falta
 
 Una rama por etapa, en este orden:
 
-- [ ] 1. `chore/project-setup`: Tauri + React + Vite + Tailwind, con Oxlint, Oxfmt y Vitest funcionando
 - [ ] 2. `feat/database-schema`: SQLite, migración inicial, interfaces de los repositories y sus tests
 - [ ] 3. `feat/projects-crud`: sidebar y CRUD de proyectos, con el proyecto por defecto "Sin proyecto" y la opción de mover o borrar sus tareas al borrar un proyecto
 - [ ] 4. `feat/tags`: CRUD de etiquetas con color, filtro en el proyecto y vista por etiqueta

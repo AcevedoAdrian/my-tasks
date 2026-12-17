@@ -66,6 +66,7 @@ mis-tareas/
 │   │   └── sqlite/             # Implementación con Tauri + SQLite
 │   ├── styles/
 │   │   └── index.css           # Tailwind
+│   ├── __tests__/              # Tests de lo que no es de ninguna feature (App)
 │   └── test/
 │       └── setup.ts            # Configuración de Vitest
 ├── src-tauri/                  # Parte nativa (Rust)
@@ -76,7 +77,9 @@ mis-tareas/
 │   │   └── 001_init.sql
 │   ├── capabilities/           # Permisos de Tauri
 │   ├── icons/
+│   ├── build.rs
 │   ├── Cargo.toml
+│   ├── Cargo.lock
 │   └── tauri.conf.json
 ├── docs/
 ├── index.html

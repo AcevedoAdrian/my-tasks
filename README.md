@@ -11,7 +11,7 @@ Desarrollo                                  ← proyecto
 
 ## Estado
 
-En fase de definición. Todavía no hay código. Ver [docs/estado.md](docs/estado.md).
+En desarrollo, hacia la primera versión (`v0.1.0`). Ver [docs/estado.md](docs/estado.md).
 
 ## Requisitos
 
@@ -32,7 +32,22 @@ sudo dnf group install c-development
 
 ## Cómo correrla
 
-Se va a completar en la etapa de proyecto base, cuando existan los scripts.
+```sh
+pnpm install   # la primera vez
+bun run app    # abre la app de escritorio en modo desarrollo
+```
+
+La primera vez tarda más, porque compila la parte de Rust.
+
+| Comando | Qué hace |
+|---|---|
+| `bun run app` | App de escritorio, se recarga al editar |
+| `bun run check` | Formato, linter, tipos y tests, todo junto |
+| `bun run test:watch` | Tests, se vuelven a correr al editar |
+| `bun run format` | Formatea el código con Oxfmt |
+| `bun run lint` | Oxlint, con reglas que usan los tipos |
+| `bun run typecheck` | Chequeo de tipos con TypeScript |
+| `bun run build` | Build del frontend en `dist/` |
 
 ## Documentación
 
