@@ -4,6 +4,10 @@
 
 Reemplaza el cuaderno donde hoy se anotan las tareas de trabajo: poder ver qué hay que hacer en cada proyecto y marcar lo que ya está hecho.
 
+## App de referencia
+
+[Super Productivity](https://super-productivity.com/). Antes de definir una funcionalidad o una pantalla nueva, conviene ver cómo lo resuelve ella.
+
 ## Conceptos
 
 ```
@@ -15,7 +19,7 @@ Desarrollo                                   ← PROYECTO (project)
 └── [ ] Pedir presupuesto                    ← TAREA    sin etiquetas
 ```
 
-- Un **proyecto** tiene muchas tareas. Cada tarea pertenece a **un solo** proyecto.
+- Un **proyecto** tiene muchas tareas. Cada tarea pertenece a **un solo** proyecto. Si no se elige ninguno, va a **Sin proyecto**.
 - Una **tarea** tiene un título y, opcionalmente, una descripción.
 - Una **etiqueta** clasifica tareas. Una tarea puede tener varias o ninguna.
 - Las etiquetas son **compartidas** entre todos los proyectos: "Web" se crea una vez y se usa en cualquiera.
@@ -25,23 +29,38 @@ Desarrollo                                   ← PROYECTO (project)
 ### Proyectos
 - Crear, renombrar y borrar.
 - No puede haber dos proyectos con el mismo nombre.
-- Al borrar uno con contenido se pide confirmación, indicando qué se borra: "Se van a borrar 12 tareas".
-- Dentro de un proyecto, las tareas se ven en una lista, con sus etiquetas como chips de color.
-- Arriba de la lista se puede filtrar por etiqueta.
+- **Sin proyecto** es el proyecto por defecto, equivalente a la "Bandeja de entrada" de Super Productivity:
+  - Existe siempre: se crea solo la primera vez que se abre la app.
+  - Está fijo arriba de la lista de proyectos.
+  - No se puede renombrar ni borrar.
+- Al borrar un proyecto que tiene tareas se indica cuántas tiene y se elige qué hacer con ellas: **dejarlas sin proyecto** o **borrarlas también**.
+
+```
+┌────────────────────────────────────────┐
+│ Borrar "Soporte"                       │
+│                                        │
+│ Este proyecto tiene 12 tareas.         │
+│                                        │
+│ (•) Dejarlas sin proyecto              │
+│ ( ) Borrarlas también                  │
+│                                        │
+│                  Cancelar   [Borrar]   │
+└────────────────────────────────────────┘
+```
 
 ### Etiquetas
 - Crear, renombrar, cambiar el color y borrar. Se administran desde la barra lateral.
 - No puede haber dos etiquetas con el mismo nombre, sin distinguir mayúsculas de minúsculas.
 - El color se elige de una paleta fija, con colores que funcionen en tema claro y oscuro.
-- Al elegir una etiqueta en la barra lateral se ven sus tareas de **todos los proyectos**, cada una indicando de qué proyecto es.
+- Al elegir una etiqueta en la barra lateral se ven sus tareas de **todos los proyectos**.
 - Al borrar una se pide confirmación: "Se va a quitar de N tareas". Las tareas no se borran.
 
 ### Tareas
-- Crear, editar y borrar.
+- Crear, editar y borrar. Se pueden crear desde cualquier vista, eligiendo el proyecto.
 - Título obligatorio. Descripción opcional, en texto simple respetando saltos de línea.
 - Los títulos se pueden repetir.
 - Se les pueden asignar y quitar etiquetas.
-- Se ordenan por fecha de creación.
+- Se ordenan por fecha de creación, **la más nueva arriba**.
 - Se pueden mover a otro proyecto. Conservan sus etiquetas.
 - Se guarda la fecha de creación a modo de historial. No necesita estar siempre visible: se muestra al pasar el mouse o en el detalle.
 - Quedan pendientes indefinidamente, hasta que se completan.
@@ -58,54 +77,100 @@ Desarrollo                                   ← PROYECTO (project)
 
 ## Interfaz
 
-- Izquierda: proyectos y etiquetas. Derecha: las tareas de lo que esté elegido.
+- Izquierda: la vista **Todas**, los proyectos y las etiquetas. Derecha: las tareas de lo que esté elegido.
 - Tema claro y oscuro. Por defecto sigue el del sistema.
-- Al abrir la app se muestra el último proyecto en el que se estaba trabajando.
+- La app abre siempre en **Todas**.
+
+### Cómo se muestra cada tarea
+
+| Vista | Línea 1 | Línea 2 | Línea 3 |
+|---|---|---|---|
+| Todas | Título | Proyecto | Etiquetas |
+| Una etiqueta | Título | Proyecto | Etiquetas |
+| Un proyecto | Título | Etiquetas | |
+
+Si la tarea no tiene etiquetas, esa línea no aparece. El `▾` despliega la descripción y solo aparece si la tarea tiene una.
+
+### Vista Todas (pantalla principal)
+
+Todas las tareas, independientemente del proyecto y de las etiquetas.
+
+```
+┌─────────────────────┬────────────────────────────────────────┐
+│ Mis tareas          │  Todas las tareas                      │
+│                     │                                        │
+│ ▌Todas         11   │  + Agregar tarea                       │
+│                     │                                        │
+│ PROYECTOS           │  [ ] Llamar al proveedor               │
+│  📥 Sin proyecto  2 │      📥 Sin proyecto                   │
+│  ────────────────   │  ────────────────────────────────────  │
+│  📁 Desarrollo    3 │  [ ] Revisar antispam                  │
+│  📁 Infraestruct. 5 │      📁 Desarrollo                     │
+│  📁 Soporte       1 │      [Correo]                          │
+│ + Nuevo proyecto    │  ────────────────────────────────────  │
+│                     │  [ ] Configurar proxy               ▾  │
+│ ETIQUETAS           │      📁 Infraestructura                │
+│  ● Web              │      [Web] [Seguridad]                 │
+│  ● Correo           │                                        │
+│  ● Seguridad        │  Mostrar completadas (12)              │
+│ + Nueva etiqueta    │                                        │
+└─────────────────────┴────────────────────────────────────────┘
+```
 
 ### Vista de un proyecto
 
+No repite el nombre del proyecto en cada tarea. Arriba se puede filtrar por etiqueta.
+
 ```
-┌─────────────────────┬────────────────────────────────────────────┐
-│ Mis tareas          │  Desarrollo                        ✎  🗑   │
-│                     │  Filtrar: [Todas] [Web] [Correo] [Seguridad]│
-│ PROYECTOS           │                                            │
-│ ▌Desarrollo      3  │  [ ] Actualizar SSL      [Web] [Seguridad] │
-│  Infraestructura 5  │  [ ] Migrar landing      [Web]          ▾  │
-│  Soporte         1  │  [ ] Revisar antispam    [Correo]          │
-│ + Nuevo proyecto    │                                            │
-│                     │  + Agregar tarea                           │
-│ ETIQUETAS           │                                            │
-│  ● Web              │  Mostrar completadas (4)                   │
-│  ● Correo           │                                            │
-│  ● Seguridad        │                                            │
-│ + Nueva etiqueta    │                                            │
-└─────────────────────┴────────────────────────────────────────────┘
+┌─────────────────────┬────────────────────────────────────────┐
+│ Mis tareas          │  📁 Desarrollo                  ✎  🗑  │
+│                     │  Filtrar: [Todas] [Web] [Correo]       │
+│  Todas         11   │                                        │
+│                     │  + Agregar tarea                       │
+│ PROYECTOS           │                                        │
+│  📥 Sin proyecto  2 │  [ ] Revisar antispam                  │
+│  ────────────────   │      [Correo]                          │
+│ ▌📁 Desarrollo    3 │  ────────────────────────────────────  │
+│  📁 Infraestruct. 5 │  [ ] Migrar landing                 ▾  │
+│  📁 Soporte       1 │      [Web]                             │
+│ + Nuevo proyecto    │  ────────────────────────────────────  │
+│                     │  [ ] Actualizar SSL                    │
+│ ETIQUETAS           │      [Web] [Seguridad]                 │
+│  ● Web              │                                        │
+│  ● Correo           │  Mostrar completadas (4)               │
+│  ● Seguridad        │                                        │
+│ + Nueva etiqueta    │                                        │
+└─────────────────────┴────────────────────────────────────────┘
 ```
 
 ### Vista de una etiqueta
 
 ```
-┌─────────────────────┬────────────────────────────────────────────┐
-│ Mis tareas          │  ● Web                             ✎  🗑   │
-│                     │                                            │
-│ PROYECTOS           │  [ ] Actualizar SSL        Desarrollo      │
-│  Desarrollo      3  │  [ ] Migrar landing        Desarrollo   ▾  │
-│  Infraestructura 5  │  [ ] Configurar proxy      Infraestructura │
-│  Soporte         1  │                                            │
-│ + Nuevo proyecto    │  Mostrar completadas (2)                   │
-│                     │                                            │
-│ ETIQUETAS           │                                            │
-│ ▌● Web              │                                            │
-│  ● Correo           │                                            │
-│  ● Seguridad        │                                            │
-│ + Nueva etiqueta    │                                            │
-└─────────────────────┴────────────────────────────────────────────┘
+┌─────────────────────┬────────────────────────────────────────┐
+│ Mis tareas          │  ● Web                          ✎  🗑  │
+│                     │                                        │
+│  Todas         11   │  + Agregar tarea                       │
+│                     │                                        │
+│ PROYECTOS           │  [ ] Configurar proxy               ▾  │
+│  📥 Sin proyecto  2 │      📁 Infraestructura                │
+│  ────────────────   │      [Web] [Seguridad]                 │
+│  📁 Desarrollo    3 │  ────────────────────────────────────  │
+│  📁 Infraestruct. 5 │  [ ] Migrar landing                 ▾  │
+│  📁 Soporte       1 │      📁 Desarrollo                     │
+│ + Nuevo proyecto    │      [Web]                             │
+│                     │  ────────────────────────────────────  │
+│ ETIQUETAS           │  [ ] Actualizar SSL                    │
+│ ▌● Web              │      📁 Desarrollo                     │
+│  ● Correo           │      [Web] [Seguridad]                 │
+│  ● Seguridad        │                                        │
+│ + Nueva etiqueta    │  Mostrar completadas (2)               │
+└─────────────────────┴────────────────────────────────────────┘
 ```
 
 ### Estados vacíos
 
-- Proyecto sin tareas: "Sin tareas" y la opción de agregar.
-- Proyecto con todas las tareas completadas: "✓ Todo al día".
+- Vista sin tareas: "Sin tareas" y la opción de agregar.
+- Vista con todas las tareas completadas: "✓ Todo al día".
 - Filtro sin resultados: "Ninguna tarea con este filtro".
 
 ### Crear y editar una tarea
@@ -119,16 +184,21 @@ Se hace en la misma pantalla, dentro de la lista, como un bloc de notas. Editar 
 │ Avisar a administración antes del 20.        │  ← descripción (opcional)
 │                                              │
 │ ──────────────────────────────────────────── │
+│ 📁 Desarrollo ▾                              │  ← proyecto
 │ [Web ✕] [Seguridad ✕]  Agregar etiqueta...   │  ← etiquetas (opcional)
 │                                              │
 │                         Cancelar   [Guardar] │
 └──────────────────────────────────────────────┘
 ```
 
+El selector de proyecto viene preseleccionado según dónde se esté:
+- En **Todas** o en una etiqueta: **Sin proyecto**.
+- Dentro de un proyecto: ese proyecto.
+
 | Tecla | Acción |
 |---|---|
 | `Enter` en el título | Guardar |
-| `Tab` | Pasar al campo siguiente: título → descripción → etiquetas |
+| `Tab` | Pasar al campo siguiente: título → descripción → proyecto → etiquetas |
 | `Enter` en la descripción | Salto de línea |
 | `Enter` en etiquetas | Agregar la etiqueta escrita o sugerida. Si no existe, la crea |
 | `Ctrl + Enter` | Guardar |
@@ -143,4 +213,3 @@ La descripción crece mientras se escribe, hasta un alto máximo; después tiene
 - No tiene tareas que se repitan.
 - No tiene fechas de vencimiento: la única fecha que importa es la de creación.
 - No tiene subtareas dentro de una tarea.
-- No tiene bandeja de entrada: toda tarea se crea dentro de un proyecto.

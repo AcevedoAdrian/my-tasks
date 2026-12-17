@@ -48,7 +48,7 @@ mis-tareas/
 ├── src/                        # Frontend (React + TypeScript)
 │   ├── main.tsx
 │   ├── App.tsx
-│   ├── router.tsx              # React Router: vista de proyecto y vista de etiqueta
+│   ├── router.tsx              # React Router: vistas Todas, proyecto y etiqueta
 │   ├── components/             # UI reutilizable: Button, Modal, Checkbox
 │   ├── layouts/
 │   │   └── MainLayout.tsx      # Sidebar + contenido
@@ -103,6 +103,7 @@ deleted_at  opcional      completed_at  opcional           tag_id)         updat
 ```
 
 - Toda tarea pertenece a un proyecto: `tasks.project_id` es obligatorio. Mover una tarea = cambiar su `project_id`.
+- El proyecto por defecto "Sin proyecto" se inserta en la migración inicial con un UUID fijo. No se puede renombrar ni borrar.
 - `task_tags` relaciona tareas con etiquetas (muchos a muchos).
 - `completed_at` vacío = pendiente. Con fecha = completada en ese momento.
 - `deleted_at` vacío = activo. Con fecha = en la papelera.

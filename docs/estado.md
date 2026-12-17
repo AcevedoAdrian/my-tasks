@@ -17,6 +17,7 @@ Revisión de la documentación inicial, en la rama `docs/initial-documentation`.
 - [x] Repositorio git creado, con ramas `main` y `dev`
 - [x] Documentación inicial escrita
 - [x] Cambio de modelo antes de programar: los temas pasan a ser etiquetas → `decisiones/006-etiquetas-en-lugar-de-temas.md`
+- [x] Definición de la vista Todas y del proyecto por defecto → `producto.md`, `decisiones/007-proyecto-por-defecto.md`
 
 ## Falta
 
@@ -24,9 +25,9 @@ Una rama por etapa, en este orden:
 
 - [ ] 1. `chore/project-setup`: Tauri + React + Vite + Tailwind, con Oxlint, Oxfmt y Vitest funcionando
 - [ ] 2. `feat/database-schema`: SQLite, migración inicial, interfaces de los repositories y sus tests
-- [ ] 3. `feat/projects-crud`: sidebar y CRUD de proyectos, con confirmación al borrar
+- [ ] 3. `feat/projects-crud`: sidebar y CRUD de proyectos, con el proyecto por defecto "Sin proyecto" y la opción de mover o borrar sus tareas al borrar un proyecto
 - [ ] 4. `feat/tags`: CRUD de etiquetas con color, filtro en el proyecto y vista por etiqueta
-- [ ] 5. `feat/tasks-crud`: bloc para crear y editar, completar con Deshacer, mover de proyecto, estados vacíos
+- [ ] 5. `feat/tasks-crud`: vista Todas, bloc para crear y editar con selector de proyecto, completar con Deshacer, mover de proyecto, estados vacíos
 - [ ] 6. `feat/theme`: revisión final de tema claro y oscuro, siguiendo el del sistema
 - [ ] 7. `build/rpm-package`: generar e instalar el `.rpm` en Fedora, tag `v0.1.0`
 

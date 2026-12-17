@@ -17,6 +17,7 @@ Reglas para trabajar en `mis-tareas`, una app de escritorio de tareas (Tauri 2 +
 - **Idioma:** código y commits en inglés. Documentación e interfaz en español.
 - **Tests:** cada funcionalidad se entrega con sus tests.
 - **Git:** ramas desde `dev`, Conventional Commits.
+- **Producto:** la app de referencia es Super Productivity. Ver cómo lo resuelve antes de proponer una funcionalidad o pantalla nueva.
 - **Alcance:** lo que está en `docs/roadmap.md` no se implementa hasta que se pida.
 
 ## Al terminar
@@ -38,3 +39,4 @@ Reglas para trabajar en `mis-tareas`, una app de escritorio de tareas (Tauri 2 +
 - `docs/decisiones/004-features-y-repository.md`: por qué esta estructura
 - `docs/decisiones/005-borrado-logico.md`: por qué `deleted_at` y UUID
 - `docs/decisiones/006-etiquetas-en-lugar-de-temas.md`: por qué etiquetas en lugar de temas
+- `docs/decisiones/007-proyecto-por-defecto.md`: por qué existe el proyecto "Sin proyecto"
