@@ -196,7 +196,9 @@ No repite el nombre del proyecto en cada tarea. Arriba se puede filtrar por etiq
 
 ### Crear y editar una tarea
 
-Se hace en la misma pantalla, dentro de la lista, como un bloc de notas. Editar abre el mismo bloc con el contenido cargado.
+Se hace en la misma pantalla, dentro de la lista, como un bloc de notas.
+
+Para **entrar a una tarea** se hace click sobre ella: se abre ese mismo bloc, ahí en la lista, con todos sus datos cargados (incluidos actores y A/S) para verlos o editarlos.
 
 ```
 ┌──────────────────────────────────────────────┐

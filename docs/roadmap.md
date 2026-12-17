@@ -14,6 +14,7 @@ Cosas que queremos o podríamos querer **después** de la primera versión. Nada
 ## Ideas sin decidir
 
 - [ ] Reordenar tareas arrastrándolas
+- [ ] Ver la tarea en un panel a la derecha, como Super Productivity, en lugar del bloc en la lista
 - [ ] Escribir `#etiqueta` en el título para asignarla
 - [ ] Agrupar las tareas de un proyecto por etiqueta, como opción de vista
 - [ ] Vista "Hoy"

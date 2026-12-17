@@ -41,7 +41,6 @@ Ninguno.
 
 - Segundos exactos del "Deshacer" (propuesto: 5). Etapa 5.
 - Desde dónde se mueve una tarea a otro proyecto (menú de la tarea, arrastrando, etc.). Etapa 5.
-- Cómo se "entra" a una tarea para ver la A/S y los actores (click en la tarea, abrir el bloc, un detalle aparte). Etapa 5.
 - Los colores de la paleta de etiquetas. Etapa 4.
 - El campo de etiquetas del bloc depende de la etapa 4 y el bloc se hace en la 5: revisar si conviene invertir esas dos etapas. Antes de la etapa 4.
 - Cómo probar las consultas SQL en Vitest, ya que `plugin-sql` solo corre dentro de Tauri. Etapa 2.
