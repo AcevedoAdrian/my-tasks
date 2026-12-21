@@ -70,6 +70,8 @@ mis-tareas/
 │   │   ├── tasks/              # Misma forma
 │   │   ├── tags/               # Misma forma
 │   │   └── actors/             # Misma forma
+│   ├── lib/
+│   │   └── names.ts            # Limpieza y comparación de nombres
 │   ├── data/
 │   │   ├── repository.ts       # Interfaces, una por funcionalidad
 │   │   └── tauri/              # Implementación: llama a los comandos de Rust
@@ -83,6 +85,7 @@ mis-tareas/
 │   │   ├── main.rs
 │   │   ├── lib.rs
 │   │   ├── db.rs               # Conexión y migraciones
+│   │   ├── db/tests.rs         # Tests de la base y los respaldos
 │   │   ├── backups.rs          # Respaldos, exportar y restaurar
 │   │   ├── projects.rs         # Comandos y SQL de cada funcionalidad
 │   │   ├── tasks.rs
@@ -106,7 +109,7 @@ mis-tareas/
 └── .oxfmtrc.json
 ```
 
-La normalización de nombres, las fechas y la validación de formularios están en TypeScript. `src/lib/` se crea cuando dos funcionalidades compartan algo.
+La normalización de nombres, las fechas y la validación de formularios están en TypeScript. En `src/lib/` va solo lo que comparten varias funcionalidades.
 
 ## Modelo de datos
 
@@ -141,7 +144,7 @@ deleted_at  opcional      updated_at                   PK (task_id, actor_id)
 - `task_tags` relaciona tareas con etiquetas (muchos a muchos).
 - Cada actor tiene un tipo (`actors.type_id`). Los tipos iniciales (Dirección, Área, Prosecretaría) se insertan en la migración inicial.
 - `task_actors` relaciona tareas con actores (muchos a muchos).
-- `as_number` y `as_year` forman la Actuación simple: dos enteros, el número entre 1 y 9999999999 y el año entre 2000 y el actual. Están los dos o ninguno. Varias tareas pueden repetirlos.
+- `as_number` y `as_year` forman la Actuación simple: dos enteros, el número entre 1 y 9999999999 y el año entre 2000 y el actual (el límite superior lo controla la app, no la base). Están los dos o ninguno. Varias tareas pueden repetirlos.
 - `completed_at` vacío = pendiente. Con fecha = completada en ese momento.
 - `deleted_at` vacío = activo. Con fecha = en la papelera.
 - Quitarle una etiqueta o un actor a una tarea marca `deleted_at` en la fila de `task_tags` o `task_actors`. Volver a asignarlo limpia ese `deleted_at`, porque la fila ya existe.

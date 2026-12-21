@@ -47,7 +47,8 @@ La primera vez tarda más, porque compila la parte de Rust.
 | Comando | Qué hace |
 |---|---|
 | `bun run app` | App de escritorio, se recarga al editar |
-| `bun run check` | Formato, linter, tipos y tests, todo junto |
+| `bun run check` | Formato, linter, tipos y tests de TypeScript y Rust, todo junto |
+| `bun run check:rust` | Solo los controles de Rust |
 | `bun run test:watch` | Tests, se vuelven a correr al editar |
 | `bun run format` | Formatea el código con Oxfmt |
 | `bun run lint` | Oxlint, con reglas que usan los tipos |
@@ -56,9 +57,9 @@ La primera vez tarda más, porque compila la parte de Rust.
 
 ## Respaldos
 
-> Todavía no está implementado: la copia automática llega en la etapa 2 y los botones en la etapa 7.
+> La copia automática ya funciona. El botón para exportar y restaurar todavía no está implementado.
 
-La app guarda una copia por día en `~/.local/share/com.mistareas.desktop/backups/`. Desde el botón **Respaldos** se puede exportar y restaurar.
+La app guarda una copia por día en `~/.local/share/com.mistareas.desktop/backups/` (en desarrollo, `backups-dev/`). Desde el botón **Respaldos** se va a poder exportar y restaurar.
 
 Para restaurar a mano:
 

@@ -4,7 +4,7 @@
 
 ## En curso
 
-Etapa 2, base de datos, en la rama `feat/database-schema`.
+Etapa 3, proyectos, en la rama `feat/projects-crud`.
 
 ## Hecho
 
@@ -25,13 +25,13 @@ Etapa 2, base de datos, en la rama `feat/database-schema`.
 - [x] Definiciones previas a la migración inicial: borrado lógico en las tablas intermedias, ubicación del SQL y nombres únicos sin mayúsculas ni tildes → `decisiones/009-nombres-unicos.md`
 - [x] Revisión de la documentación con Codex, punto por punto. Las decisiones quedaron en `producto.md`, `arquitectura.md`, `convenciones.md`, `roadmap.md` y en las decisiones 002, 004, 005, 009 y 010. El SQL pasa a Rust, se suman los respaldos y cambia el orden de las etapas. Es un cambio solo de documentación.
 - [x] Etapa 1 probada en WebKitGTK (21/12/2026) y llevada a `dev`.
+- [x] Etapa 2: esquema inicial con sus datos (`src-tauri/migrations/001_init.sql`), conexión y migraciones desde Rust, respaldo automático, interfaces de los repositories (`src/data/repository.ts`), tipos con Zod y normalización de nombres. `bun run check` incluye ahora los controles de Rust: pasan 14 tests de TypeScript y 12 de Rust, uno de ellos sobre transacciones. En la app en modo desarrollo se comprobó que crea la base y hace el respaldo.
 
 ## Falta
 
 Una rama por etapa, en este orden:
 
-- [ ] 2. `feat/database-schema`: SQLite en Rust, migración inicial, transacciones, respaldo automático, interfaces de los repositories y sus tests
-- [ ] 3. `feat/projects-crud`: barra lateral, navegación y proyectos, con "Sin proyecto" y el borrado de proyectos
+- [ ] 3. `feat/projects-crud`: barra lateral, navegación y proyectos, con "Sin proyecto" y el borrado de proyectos. Primeros comandos de Rust (suma `serde`), `src/data/tauri/` y pantalla de error si la base no abre
 - [ ] 4. `feat/tasks-crud`: vista Todas, bloc con selector de proyecto y A/S, completar, mover y borrar, estados vacíos. Acá se completa y se prueba mover o borrar las tareas de un proyecto
 - [ ] 5. `feat/tags`: etiquetas con color, asignación, filtro en el proyecto y vista por etiqueta
 - [ ] 6. `feat/actors`: actores en la tarea, tipos, lista agrupada con buscador y vista por actor
@@ -41,12 +41,10 @@ Una rama por etapa, en este orden:
 
 El manejo de errores se hace en cada etapa.
 
-## A verificar
+## Problemas abiertos
 
-Al comienzo de la etapa 2:
-
-- Que un error a mitad de una operación deshaga todo, con un test.
-- Sumar `cargo fmt`, Clippy y `cargo test` a `bun run check`.
+- Si la base no se puede abrir, la app se cierra al iniciar sin mostrar nada. No toca el archivo. La pantalla de error se hace en la etapa 3.
+- Si falla el respaldo diario, solo se anota en la consola. Falta avisarlo en pantalla. Etapa 7.
 
 ## A definir cuando lleguemos
 
