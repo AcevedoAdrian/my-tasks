@@ -1,5 +1,7 @@
 mod backups;
 mod db;
+mod error;
+mod projects;
 
 use tauri::Manager;
 
@@ -8,10 +10,17 @@ pub fn run() {
     tauri::Builder::default()
         .setup(|app| {
             let location = db::Location::new(&app.path().app_data_dir()?, tauri::is_dev());
-            let pool = tauri::async_runtime::block_on(db::open(&location))?;
-            app.manage(pool);
+            let database = tauri::async_runtime::block_on(db::Database::load(&location));
+            app.manage(database);
             Ok(())
         })
+        .invoke_handler(tauri::generate_handler![
+            projects::list_projects,
+            projects::create_project,
+            projects::rename_project,
+            projects::count_project_tasks,
+            projects::delete_project,
+        ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }

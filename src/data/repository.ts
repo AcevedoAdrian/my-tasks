@@ -8,6 +8,16 @@ import type { ActionNumber, Task } from "../features/tasks/types";
 /** A name that another record already uses. */
 export class DuplicateNameError extends Error {}
 
+/** The database could not be opened, so nothing can be read or written. */
+export class DatabaseUnavailableError extends Error {
+  readonly path: string;
+
+  constructor(path: string, detail: string) {
+    super(detail);
+    this.path = path;
+  }
+}
+
 export interface TaskCount {
   pending: number;
   completed: number;

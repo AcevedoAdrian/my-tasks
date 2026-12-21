@@ -20,9 +20,9 @@ Versiones verificadas el 16/12/2026; las de los paquetes y herramientas de Rust 
 | Vite / `@vitejs/plugin-react` | 8.4.4 / 6.3.1 | Desarrollo y build |
 | Tailwind CSS / `@tailwindcss/vite` | 4.3.5 | Estilos (sin librería de componentes) |
 | Zustand | 5.1.0 | Estado |
-| React Router | 8.5.4 | Navegación |
+| React Router | 8.5.5 | Navegación |
 | Zod | 4.6.7 | Validación de datos en runtime |
-| `lucide-react` | 1.93.0 | Íconos |
+| `lucide-react` | 1.94.0 | Íconos |
 | Vitest | 5.1.2 | Tests |
 | `@testing-library/react` / `@testing-library/dom` | 16.3.3 / 10.4.2 | Tests de componentes |
 | `happy-dom` | 21.0.4 | DOM simulado para los tests |
@@ -58,7 +58,7 @@ mis-tareas/
 │   ├── main.tsx
 │   ├── App.tsx
 │   ├── router.tsx              # React Router: vistas Todas, proyecto, etiqueta y actor
-│   ├── components/             # UI reutilizable: Button, Modal, Checkbox
+│   ├── components/             # UI reutilizable: Button, Modal, SidebarLink, avisos de error
 │   ├── layouts/
 │   │   └── MainLayout.tsx      # Sidebar + contenido
 │   ├── features/
@@ -75,6 +75,7 @@ mis-tareas/
 │   ├── data/
 │   │   ├── repository.ts       # Interfaces, una por funcionalidad
 │   │   └── tauri/              # Implementación: llama a los comandos de Rust
+│   │       └── command.ts      # Ejecuta un comando, valida la respuesta y traduce errores
 │   ├── styles/
 │   │   └── index.css           # Tailwind
 │   ├── __tests__/              # Tests de lo que no es de ninguna feature (App)
@@ -87,7 +88,9 @@ mis-tareas/
 │   │   ├── db.rs               # Conexión y migraciones
 │   │   ├── db/tests.rs         # Tests de la base y los respaldos
 │   │   ├── backups.rs          # Respaldos, exportar y restaurar
+│   │   ├── error.rs            # Errores que los comandos devuelven al frontend
 │   │   ├── projects.rs         # Comandos y SQL de cada funcionalidad
+│   │   ├── projects/tests.rs
 │   │   ├── tasks.rs
 │   │   ├── tags.rs
 │   │   └── actors.rs

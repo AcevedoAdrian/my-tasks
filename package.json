@@ -18,13 +18,16 @@
     "check:rust": "cargo fmt --manifest-path src-tauri/Cargo.toml --check && cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets --locked -- -D warnings && cargo test --manifest-path src-tauri/Cargo.toml --locked"
   },
   "dependencies": {
+    "lucide-react": "1.94.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "zod": "4.6.7"
+    "react-router": "8.5.5",
+    "zod": "4.6.7",
+    "zustand": "5.1.0"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
-    "@tauri-apps/api": "^2.13.0",
+    "@tauri-apps/api": "2.13.0",
     "@tauri-apps/cli": "^2.13.1",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",

@@ -35,7 +35,7 @@ Valen para proyectos, etiquetas, tipos de actor y actores:
 - Un nombre compuesto solo por espacios se rechaza.
 
 ### Proyectos
-- Crear, renombrar y borrar.
+- Crear, renombrar y borrar. Para crear y renombrar se abre un cuadro que pide el nombre; al crear, se pasa a ver el proyecto nuevo.
 - Se ordenan alfabéticamente, con **Sin proyecto** siempre primero.
 - Un proyecto sin tareas, o sin pendientes, sigue visible.
 - No se archivan: agrupan tareas y no necesitan terminar.

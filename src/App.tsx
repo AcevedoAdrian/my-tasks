@@ -1,7 +1,26 @@
+import { useEffect, useState } from "react";
+import { RouterProvider } from "react-router";
+
+import { DatabaseError } from "./components/DatabaseError";
+import { useProjectStore } from "./features/projects/store";
+import { createRouter } from "./router";
+
 export function App() {
+  const [router] = useState(createRouter);
+  const load = useProjectStore((state) => state.load);
+  const unavailable = useProjectStore((state) => state.unavailable);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
   return (
-    <main className="flex min-h-screen items-center justify-center bg-white text-neutral-900 dark:bg-neutral-900 dark:text-neutral-100">
-      <h1 className="text-2xl font-semibold">Mis tareas</h1>
-    </main>
+    <div className="bg-white text-neutral-900 dark:bg-neutral-900 dark:text-neutral-100">
+      {unavailable ? (
+        <DatabaseError path={unavailable.path} detail={unavailable.message} />
+      ) : (
+        <RouterProvider router={router} />
+      )}
+    </div>
   );
 }

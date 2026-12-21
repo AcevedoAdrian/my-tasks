@@ -7,6 +7,7 @@ use sqlx::migrate::Migrator;
 use sqlx::sqlite::{SqliteConnectOptions, SqlitePoolOptions};
 
 use crate::backups;
+use crate::error::CommandError;
 
 static MIGRATOR: Migrator = sqlx::migrate!("./migrations");
 
@@ -44,6 +45,32 @@ impl From<sqlx::Error> for Error {
 impl From<sqlx::migrate::MigrateError> for Error {
     fn from(error: sqlx::migrate::MigrateError) -> Self {
         Self::Migration(error)
+    }
+}
+
+/// The database the commands use, or why it could not be opened.
+pub struct Database(Result<SqlitePool, Unavailable>);
+
+struct Unavailable {
+    path: String,
+    detail: String,
+}
+
+impl Database {
+    pub async fn load(location: &Location) -> Self {
+        Self(open(location).await.map_err(|error| Unavailable {
+            path: location.database.display().to_string(),
+            detail: error.to_string(),
+        }))
+    }
+
+    pub fn pool(&self) -> Result<&SqlitePool, CommandError> {
+        self.0
+            .as_ref()
+            .map_err(|unavailable| CommandError::DatabaseUnavailable {
+                path: unavailable.path.clone(),
+                detail: unavailable.detail.clone(),
+            })
     }
 }
 
@@ -128,6 +155,14 @@ async fn has_pending_migrations(pool: &SqlitePool) -> Result<bool, Error> {
     Ok(MIGRATOR
         .iter()
         .any(|migration| !applied.contains(&migration.version)))
+}
+
+/// A migrated database that lives only in memory.
+#[cfg(test)]
+pub async fn open_in_memory() -> SqlitePool {
+    let pool = connect(Path::new(":memory:")).await.unwrap();
+    MIGRATOR.run(&pool).await.unwrap();
+    pool
 }
 
 #[cfg(test)]
