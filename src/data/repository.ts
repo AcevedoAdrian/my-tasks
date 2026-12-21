@@ -62,7 +62,7 @@ export interface TaskRepository {
   listPending(view: TaskView): Promise<Task[]>;
   /** Last completed first. */
   listCompleted(view: TaskView): Promise<Task[]>;
-  save(draft: TaskDraft): Promise<Task>;
+  save(draft: TaskDraft): Promise<void>;
   complete(id: string): Promise<void>;
   reopen(id: string): Promise<void>;
   delete(id: string): Promise<void>;

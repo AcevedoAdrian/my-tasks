@@ -149,7 +149,7 @@ Al crear uno que no existe:
 
 ### Borrar
 - Borrar no elimina de verdad: el registro se marca como borrado (papelera). Vale para proyectos, tareas, etiquetas y actores.
-- Una tarea se borra con el 🗑 del bloc. Se pide confirmación y después queda **Deshacer** durante 5 segundos.
+- Una tarea se borra con el 🗑 del bloc. Se pide confirmación y después queda en su lugar de la lista, con **Deshacer**, durante 5 segundos.
 - **Completada** ("ya lo hice") y **borrada** ("no la quiero") son cosas distintas.
 - La pantalla para ver y restaurar la papelera queda para más adelante.
 

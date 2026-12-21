@@ -11,6 +11,7 @@ export function ErrorNotice({ message, detail, onRetry, onDismiss }: Props) {
   return (
     <div
       role="alert"
+      data-keeps-editor
       className="fixed inset-x-4 bottom-4 mx-auto max-w-lg rounded-lg border border-red-600 bg-white p-3 shadow-lg dark:bg-neutral-800"
     >
       <p>{message}</p>

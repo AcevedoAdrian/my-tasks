@@ -22,6 +22,7 @@ beforeEach(() => {
   calls = [];
   responses = {
     list_projects: () => projects,
+    list_tasks: () => [],
     count_project_tasks: () => ({ pending: 0, completed: 0 }),
   };
   mockIPC((command, args) => {

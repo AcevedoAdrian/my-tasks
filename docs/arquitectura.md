@@ -47,6 +47,7 @@ A futuro:  Componente → Store (Zustand) → Repository → API → Base de dat
 - Todo el SQL está en Rust. Ver `decisiones/002-sqlite-sin-orm.md`.
 - Una interfaz de repository chica por funcionalidad. Las operaciones que tocan varias tablas son una sola función (`saveTask`, `deleteProject`) y una sola transacción.
 - Las tareas viven en un solo store, sin copias en otros. Después de cada cambio se vuelven a leer la lista visible y los contadores.
+- El bloc abierto tiene su propio store (`features/tasks/editorStore.ts`), porque lo consultan la lista, los clicks fuera del bloc y el cierre de la app.
 
 ## Estructura de directorios
 
@@ -71,16 +72,19 @@ mis-tareas/
 │   │   ├── tags/               # Misma forma
 │   │   └── actors/             # Misma forma
 │   ├── lib/
-│   │   └── names.ts            # Limpieza y comparación de nombres
+│   │   ├── names.ts            # Limpieza y comparación de nombres
+│   │   └── failure.ts          # Acciones que fallaron y se pueden reintentar
 │   ├── data/
 │   │   ├── repository.ts       # Interfaces, una por funcionalidad
 │   │   └── tauri/              # Implementación: llama a los comandos de Rust
-│   │       └── command.ts      # Ejecuta un comando, valida la respuesta y traduce errores
+│   │       ├── command.ts      # Ejecuta un comando, valida la respuesta y traduce errores
+│   │       └── window.ts       # Cierre de la ventana
 │   ├── styles/
 │   │   └── index.css           # Tailwind
 │   ├── __tests__/              # Tests de lo que no es de ninguna feature (App)
 │   └── test/
-│       └── setup.ts            # Configuración de Vitest
+│       ├── setup.ts            # Configuración de Vitest
+│       └── backend.ts          # Reemplazo en memoria de los comandos de Rust
 ├── src-tauri/                  # Parte nativa (Rust)
 │   ├── src/
 │   │   ├── main.rs
@@ -92,6 +96,7 @@ mis-tareas/
 │   │   ├── projects.rs         # Comandos y SQL de cada funcionalidad
 │   │   ├── projects/tests.rs
 │   │   ├── tasks.rs
+│   │   ├── tasks/tests.rs
 │   │   ├── tags.rs
 │   │   └── actors.rs
 │   ├── migrations/

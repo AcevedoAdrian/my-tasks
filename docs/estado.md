@@ -4,7 +4,7 @@
 
 ## En curso
 
-Etapa 4, tareas, en la rama `feat/tasks-crud`.
+Etapa 5, etiquetas, en la rama `feat/tags`.
 
 ## Hecho
 
@@ -27,12 +27,12 @@ Etapa 4, tareas, en la rama `feat/tasks-crud`.
 - [x] Etapa 1 probada en WebKitGTK (21/12/2026) y llevada a `dev`.
 - [x] Etapa 2: esquema inicial con sus datos (`src-tauri/migrations/001_init.sql`), conexión y migraciones desde Rust, respaldo automático, interfaces de los repositories (`src/data/repository.ts`), tipos con Zod y normalización de nombres. `bun run check` incluye ahora los controles de Rust: pasan 14 tests de TypeScript y 12 de Rust, uno de ellos sobre transacciones. En la app en modo desarrollo se comprobó que crea la base y hace el respaldo.
 - [x] Etapa 3 (código): barra lateral, navegación con React Router en memoria, crear, renombrar y borrar proyectos, comandos en `src-tauri/src/projects.rs`, `src/data/tauri/` y pantalla de error si la base no abre. Pasan 25 tests de TypeScript y 21 de Rust. Probada a mano en la app (21/12/2026).
+- [x] Etapa 4 (código): vista Todas y vista de proyecto, bloc para crear y editar con proyecto y A/S, aviso de cambios sin guardar, completar y borrar con Deshacer, completadas, estados vacíos, y comandos en `src-tauri/src/tasks.rs`. Pasan 55 tests de TypeScript y 30 de Rust. Probada a mano en la app (21/12/2026) y llevada a `dev`.
 
 ## Falta
 
 Una rama por etapa, en este orden:
 
-- [ ] 4. `feat/tasks-crud`: vista Todas, bloc con selector de proyecto y A/S, completar, mover y borrar, estados vacíos. Acá se completa y se prueba mover o borrar las tareas de un proyecto
 - [ ] 5. `feat/tags`: etiquetas con color, asignación, filtro en el proyecto y vista por etiqueta
 - [ ] 6. `feat/actors`: actores en la tarea, tipos, lista agrupada con buscador y vista por actor
 - [ ] 7. `feat/backup-ui`: botón "Respaldos" para exportar y restaurar

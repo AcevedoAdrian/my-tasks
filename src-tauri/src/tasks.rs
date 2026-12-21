@@ -1,0 +1,268 @@
+use serde::{Deserialize, Serialize};
+use sqlx::SqlitePool;
+use tauri::State;
+
+use crate::db::Database;
+use crate::error::CommandError;
+use crate::projects::DEFAULT_PROJECT_ID;
+
+#[derive(Debug, PartialEq, Serialize, Deserialize)]
+pub struct ActionNumber {
+    number: i64,
+    year: i64,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Task {
+    id: String,
+    project_id: String,
+    title: String,
+    description: Option<String>,
+    action_number: Option<ActionNumber>,
+    // Filled in once tags and actors can be assigned.
+    tag_ids: Vec<String>,
+    actor_ids: Vec<String>,
+    completed_at: Option<String>,
+    created_at: String,
+}
+
+#[derive(sqlx::FromRow)]
+struct TaskRow {
+    id: String,
+    project_id: String,
+    title: String,
+    description: Option<String>,
+    as_number: Option<i64>,
+    as_year: Option<i64>,
+    completed_at: Option<String>,
+    created_at: String,
+}
+
+impl From<TaskRow> for Task {
+    fn from(row: TaskRow) -> Self {
+        Self {
+            id: row.id,
+            project_id: row.project_id,
+            title: row.title,
+            description: row.description,
+            action_number: row
+                .as_number
+                .zip(row.as_year)
+                .map(|(number, year)| ActionNumber { number, year }),
+            tag_ids: Vec::new(),
+            actor_ids: Vec::new(),
+            completed_at: row.completed_at,
+            created_at: row.created_at,
+        }
+    }
+}
+
+/// Which tasks are listed.
+#[derive(Debug, Deserialize)]
+#[serde(tag = "kind", rename_all = "camelCase")]
+pub enum TaskView {
+    All,
+    Project {
+        #[serde(rename = "projectId")]
+        project_id: String,
+    },
+}
+
+/// The editable fields of a task.
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TaskInput {
+    id: String,
+    project_id: String,
+    title: String,
+    description: Option<String>,
+    action_number: Option<ActionNumber>,
+}
+
+#[tauri::command]
+pub async fn list_tasks(
+    database: State<'_, Database>,
+    view: TaskView,
+    completed: bool,
+) -> Result<Vec<Task>, CommandError> {
+    list(database.pool()?, &view, completed).await
+}
+
+#[tauri::command]
+pub async fn create_task(
+    database: State<'_, Database>,
+    task: TaskInput,
+) -> Result<(), CommandError> {
+    create(database.pool()?, &task).await
+}
+
+#[tauri::command]
+pub async fn update_task(
+    database: State<'_, Database>,
+    task: TaskInput,
+) -> Result<(), CommandError> {
+    update(database.pool()?, &task).await
+}
+
+#[tauri::command]
+pub async fn complete_task(database: State<'_, Database>, id: String) -> Result<(), CommandError> {
+    complete(database.pool()?, &id).await
+}
+
+#[tauri::command]
+pub async fn reopen_task(database: State<'_, Database>, id: String) -> Result<(), CommandError> {
+    reopen(database.pool()?, &id).await
+}
+
+#[tauri::command]
+pub async fn delete_task(database: State<'_, Database>, id: String) -> Result<(), CommandError> {
+    delete(database.pool()?, &id).await
+}
+
+#[tauri::command]
+pub async fn restore_task(database: State<'_, Database>, id: String) -> Result<(), CommandError> {
+    restore(database.pool()?, &id).await
+}
+
+/// Pending tasks come newest first; completed ones, last completed first.
+async fn list(
+    pool: &SqlitePool,
+    view: &TaskView,
+    completed: bool,
+) -> Result<Vec<Task>, CommandError> {
+    let project_id = match view {
+        TaskView::All => None,
+        TaskView::Project { project_id } => Some(project_id.as_str()),
+    };
+    let rows: Vec<TaskRow> = sqlx::query_as(
+        "SELECT tasks.id, tasks.project_id, tasks.title, tasks.description,
+                tasks.as_number, tasks.as_year, tasks.completed_at, tasks.created_at
+         FROM tasks
+         JOIN projects ON projects.id = tasks.project_id AND projects.deleted_at IS NULL
+         WHERE tasks.deleted_at IS NULL
+             AND (tasks.completed_at IS NOT NULL) = $1
+             AND ($2 IS NULL OR tasks.project_id = $2)
+         ORDER BY CASE WHEN $1 THEN tasks.completed_at ELSE tasks.created_at END DESC, tasks.id",
+    )
+    .bind(completed)
+    .bind(project_id)
+    .fetch_all(pool)
+    .await?;
+    Ok(rows.into_iter().map(Task::from).collect())
+}
+
+async fn create(pool: &SqlitePool, task: &TaskInput) -> Result<(), CommandError> {
+    let action = task.action_number.as_ref();
+    // Inserting from `projects` rejects a deleted or missing project.
+    let result = sqlx::query(
+        "INSERT INTO tasks
+             (id, project_id, title, description, as_number, as_year, created_at, updated_at)
+         SELECT $1, id, $3, $4, $5, $6,
+                strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+         FROM projects
+         WHERE id = $2 AND deleted_at IS NULL",
+    )
+    .bind(&task.id)
+    .bind(&task.project_id)
+    .bind(&task.title)
+    .bind(&task.description)
+    .bind(action.map(|action| action.number))
+    .bind(action.map(|action| action.year))
+    .execute(pool)
+    .await?;
+    require_one_row(result.rows_affected(), "the project does not exist")
+}
+
+async fn update(pool: &SqlitePool, task: &TaskInput) -> Result<(), CommandError> {
+    let action = task.action_number.as_ref();
+    let result = sqlx::query(
+        "UPDATE tasks
+         SET project_id = $2, title = $3, description = $4, as_number = $5, as_year = $6,
+             updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+         WHERE id = $1 AND deleted_at IS NULL
+             AND EXISTS (SELECT 1 FROM projects WHERE id = $2 AND deleted_at IS NULL)",
+    )
+    .bind(&task.id)
+    .bind(&task.project_id)
+    .bind(&task.title)
+    .bind(&task.description)
+    .bind(action.map(|action| action.number))
+    .bind(action.map(|action| action.year))
+    .execute(pool)
+    .await?;
+    require_one_row(
+        result.rows_affected(),
+        "the task or the project does not exist",
+    )
+}
+
+/// Completing twice keeps the first date.
+async fn complete(pool: &SqlitePool, id: &str) -> Result<(), CommandError> {
+    change(
+        pool,
+        "UPDATE tasks
+         SET completed_at = coalesce(completed_at, strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+             updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+         WHERE id = $1 AND deleted_at IS NULL",
+        id,
+    )
+    .await
+}
+
+async fn reopen(pool: &SqlitePool, id: &str) -> Result<(), CommandError> {
+    change(
+        pool,
+        "UPDATE tasks
+         SET completed_at = NULL, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+         WHERE id = $1 AND deleted_at IS NULL",
+        id,
+    )
+    .await
+}
+
+async fn delete(pool: &SqlitePool, id: &str) -> Result<(), CommandError> {
+    change(
+        pool,
+        "UPDATE tasks
+         SET deleted_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now'),
+             updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+         WHERE id = $1 AND deleted_at IS NULL",
+        id,
+    )
+    .await
+}
+
+/// Undoes a deletion. If the project was deleted meanwhile, the task goes to "Sin proyecto".
+async fn restore(pool: &SqlitePool, id: &str) -> Result<(), CommandError> {
+    let result = sqlx::query(
+        "UPDATE tasks
+         SET deleted_at = NULL,
+             updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now'),
+             project_id = coalesce(
+                 (SELECT id FROM projects WHERE id = tasks.project_id AND deleted_at IS NULL), $2)
+         WHERE id = $1 AND deleted_at IS NOT NULL",
+    )
+    .bind(id)
+    .bind(DEFAULT_PROJECT_ID)
+    .execute(pool)
+    .await?;
+    require_one_row(result.rows_affected(), "the task is not deleted")
+}
+
+/// Runs an update that must change exactly the task `$1`.
+async fn change(pool: &SqlitePool, sql: &'static str, id: &str) -> Result<(), CommandError> {
+    let result = sqlx::query(sql).bind(id).execute(pool).await?;
+    require_one_row(result.rows_affected(), "the task does not exist")
+}
+
+fn require_one_row(rows: u64, message: &str) -> Result<(), CommandError> {
+    if rows == 1 {
+        Ok(())
+    } else {
+        Err(CommandError::failed(message))
+    }
+}
+
+#[cfg(test)]
+mod tests;

@@ -5,11 +5,16 @@ import { ErrorNotice } from "../components/ErrorNotice";
 import { SidebarLink } from "../components/SidebarLink";
 import { ProjectNav } from "../features/projects/components/ProjectNav";
 import { useProjectStore } from "../features/projects/store";
+import { useTaskStore } from "../features/tasks/store";
 
 export function MainLayout() {
   const projects = useProjectStore((state) => state.projects);
-  const failure = useProjectStore((state) => state.failure);
-  const dismissFailure = useProjectStore((state) => state.dismissFailure);
+  const projectFailure = useProjectStore((state) => state.failure);
+  const dismissProjectFailure = useProjectStore((state) => state.dismissFailure);
+  const taskFailure = useTaskStore((state) => state.failure);
+  const dismissTaskFailure = useTaskStore((state) => state.dismissFailure);
+  const failure = projectFailure ?? taskFailure;
+  const dismissFailure = projectFailure ? dismissProjectFailure : dismissTaskFailure;
   const pending = projects.reduce((total, project) => total + project.pendingCount, 0);
 
   return (

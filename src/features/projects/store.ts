@@ -6,14 +6,8 @@ import {
   type TaskCount,
 } from "../../data/repository";
 import { projectRepository } from "../../data/tauri/projects";
+import { type Failure, toFailure } from "../../lib/failure";
 import { DEFAULT_PROJECT_ID, type Project } from "./types";
-
-/** An action that failed and can be tried again. */
-export interface Failure {
-  message: string;
-  detail: string;
-  retry: () => void;
-}
 
 export interface ProjectState {
   projects: Project[];
@@ -42,10 +36,8 @@ function sorted(projects: Project[]): Project[] {
 
 export function createProjectStore(repository: ProjectRepository) {
   return create<ProjectState>()((set, get) => {
-    const fail = (message: string, error: unknown, retry: () => void) => {
-      const detail = error instanceof Error ? error.message : String(error);
-      set({ failure: { message, detail, retry } });
-    };
+    const fail = (message: string, error: unknown, retry: () => void) =>
+      set({ failure: toFailure(message, error, retry) });
 
     return {
       projects: [],

@@ -4,6 +4,7 @@ import { Navigate, useParams } from "react-router";
 
 import { Button } from "../../../components/Button";
 import type { TaskCount } from "../../../data/repository";
+import { TaskList } from "../../tasks/components/TaskList";
 import { useProjectStore } from "../store";
 import { DEFAULT_PROJECT_ID } from "../types";
 import { DeleteProjectDialog } from "./DeleteProjectDialog";
@@ -50,7 +51,7 @@ export function ProjectView() {
           </>
         )}
       </header>
-      <p className="mt-6 text-neutral-500">Sin tareas</p>
+      <TaskList key={id} projectId={id} />
       {renaming && (
         <ProjectNameDialog
           title="Renombrar proyecto"

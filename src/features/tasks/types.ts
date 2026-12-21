@@ -1,7 +1,7 @@
 import { z } from "zod";
 
-const MAX_ACTION_NUMBER = 9_999_999_999;
-const MIN_ACTION_YEAR = 2000;
+export const MAX_ACTION_NUMBER = 9_999_999_999;
+export const MIN_ACTION_YEAR = 2000;
 
 export const actionNumberSchema = z.object({
   number: z.int().min(1).max(MAX_ACTION_NUMBER),
