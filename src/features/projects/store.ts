@@ -7,6 +7,7 @@ import {
 } from "../../data/repository";
 import { projectRepository } from "../../data/tauri/projects";
 import { type Failure, toFailure } from "../../lib/failure";
+import { useTagStore } from "../tags/store";
 import { DEFAULT_PROJECT_ID, type Project } from "./types";
 
 export interface ProjectState {
@@ -34,7 +35,8 @@ function sorted(projects: Project[]): Project[] {
   );
 }
 
-export function createProjectStore(repository: ProjectRepository) {
+/** `onDelete` is called after a project is deleted, to refresh what counts its tasks. */
+export function createProjectStore(repository: ProjectRepository, onDelete: () => Promise<void>) {
   return create<ProjectState>()((set, get) => {
     const fail = (message: string, error: unknown, retry: () => void) =>
       set({ failure: toFailure(message, error, retry) });
@@ -87,7 +89,7 @@ export function createProjectStore(repository: ProjectRepository) {
           fail("No se pudo borrar el proyecto.", error, () => void get().remove(id, tasks));
           return false;
         }
-        await get().load();
+        await Promise.all([get().load(), onDelete()]);
         return true;
       },
 
@@ -96,4 +98,6 @@ export function createProjectStore(repository: ProjectRepository) {
   });
 }
 
-export const useProjectStore = createProjectStore(projectRepository);
+export const useProjectStore = createProjectStore(projectRepository, () =>
+  useTagStore.getState().load(),
+);

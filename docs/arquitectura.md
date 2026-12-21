@@ -47,6 +47,7 @@ A futuro:  Componente → Store (Zustand) → Repository → API → Base de dat
 - Todo el SQL está en Rust. Ver `decisiones/002-sqlite-sin-orm.md`.
 - Una interfaz de repository chica por funcionalidad. Las operaciones que tocan varias tablas son una sola función (`saveTask`, `deleteProject`) y una sola transacción.
 - Las tareas viven en un solo store, sin copias en otros. Después de cada cambio se vuelven a leer la lista visible y los contadores.
+- El filtro por etiqueta de un proyecto se aplica en la pantalla, sobre las tareas ya leídas.
 - El bloc abierto tiene su propio store (`features/tasks/editorStore.ts`), porque lo consultan la lista, los clicks fuera del bloc y el cierre de la app.
 
 ## Estructura de directorios
@@ -59,7 +60,7 @@ mis-tareas/
 │   ├── main.tsx
 │   ├── App.tsx
 │   ├── router.tsx              # React Router: vistas Todas, proyecto, etiqueta y actor
-│   ├── components/             # UI reutilizable: Button, Modal, SidebarLink, avisos de error
+│   ├── components/             # UI reutilizable: Button, Modal, SidebarLink, NameDialog, avisos de error
 │   ├── layouts/
 │   │   └── MainLayout.tsx      # Sidebar + contenido
 │   ├── features/
@@ -69,7 +70,7 @@ mis-tareas/
 │   │   │   ├── types.ts        # Schemas de Zod y tipos
 │   │   │   └── __tests__/
 │   │   ├── tasks/              # Misma forma
-│   │   ├── tags/               # Misma forma
+│   │   ├── tags/               # Misma forma, más palette.ts y suggestions.ts
 │   │   └── actors/             # Misma forma
 │   ├── lib/
 │   │   ├── names.ts            # Limpieza y comparación de nombres
@@ -78,6 +79,7 @@ mis-tareas/
 │   │   ├── repository.ts       # Interfaces, una por funcionalidad
 │   │   └── tauri/              # Implementación: llama a los comandos de Rust
 │   │       ├── command.ts      # Ejecuta un comando, valida la respuesta y traduce errores
+│   │       ├── names.ts        # Nombre y name_key que reciben los comandos
 │   │       └── window.ts       # Cierre de la ventana
 │   ├── styles/
 │   │   └── index.css           # Tailwind
@@ -98,6 +100,7 @@ mis-tareas/
 │   │   ├── tasks.rs
 │   │   ├── tasks/tests.rs
 │   │   ├── tags.rs
+│   │   ├── tags/tests.rs
 │   │   └── actors.rs
 │   ├── migrations/
 │   │   └── 001_init.sql

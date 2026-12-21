@@ -1,24 +1,24 @@
-import { type FormEvent, useState } from "react";
+import { type FormEvent, type ReactNode, useState } from "react";
 
-import { Button } from "../../../components/Button";
-import { Modal } from "../../../components/Modal";
-import { DuplicateNameError } from "../../../data/repository";
-import { cleanName } from "../../../lib/names";
+import { DuplicateNameError } from "../data/repository";
+import { cleanName } from "../lib/names";
+import { Button } from "./Button";
+import { Modal } from "./Modal";
 
 interface Props {
   title: string;
   submitLabel: string;
+  /** Said when another record already has the name. */
+  duplicateMessage: string;
   initialName?: string;
+  /** Extra fields, under the name. */
+  children?: ReactNode;
   onSubmit: (name: string) => Promise<void>;
   onClose: () => void;
 }
 
-function errorMessage(error: unknown): string {
-  if (error instanceof DuplicateNameError) return "Ya existe un proyecto con ese nombre.";
-  return "No se pudo guardar. Volvé a intentar.";
-}
-
-export function ProjectNameDialog(props: Props) {
+/** Asks for the name of something that cannot repeat it. */
+export function NameDialog(props: Props) {
   const [name, setName] = useState(props.initialName ?? "");
   const [error, setError] = useState<{ message: string; detail?: string } | null>(null);
   const [saving, setSaving] = useState(false);
@@ -35,7 +35,11 @@ export function ProjectNameDialog(props: Props) {
       props.onClose();
     } catch (thrown) {
       const detail = thrown instanceof Error ? thrown.message : String(thrown);
-      setError({ message: errorMessage(thrown), detail });
+      const message =
+        thrown instanceof DuplicateNameError
+          ? props.duplicateMessage
+          : "No se pudo guardar. Volvé a intentar.";
+      setError({ message, detail });
       setSaving(false);
     }
   }
@@ -67,6 +71,7 @@ export function ProjectNameDialog(props: Props) {
             )}
           </div>
         )}
+        {props.children}
         <div className="mt-4 flex justify-end gap-2">
           <Button onClick={props.onClose}>Cancelar</Button>
           <Button type="submit" variant="primary" disabled={saving}>

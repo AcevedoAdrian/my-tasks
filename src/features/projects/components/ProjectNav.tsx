@@ -2,10 +2,10 @@ import { Folder, Inbox, Plus } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router";
 
+import { NameDialog } from "../../../components/NameDialog";
 import { SidebarLink } from "../../../components/SidebarLink";
 import { useProjectStore } from "../store";
 import { DEFAULT_PROJECT_ID } from "../types";
-import { ProjectNameDialog } from "./ProjectNameDialog";
 
 export function ProjectNav() {
   const projects = useProjectStore((state) => state.projects);
@@ -19,6 +19,7 @@ export function ProjectNav() {
       <ul>
         {projects.map((project) => {
           const isDefault = project.id === DEFAULT_PROJECT_ID;
+          const Icon = isDefault ? Inbox : Folder;
           return (
             <li
               key={project.id}
@@ -28,7 +29,7 @@ export function ProjectNav() {
             >
               <SidebarLink
                 to={`/projects/${project.id}`}
-                icon={isDefault ? Inbox : Folder}
+                icon={<Icon aria-hidden className="size-4 shrink-0" />}
                 label={project.name}
                 count={project.pendingCount}
               />
@@ -45,7 +46,8 @@ export function ProjectNav() {
         Nuevo proyecto
       </button>
       {creating && (
-        <ProjectNameDialog
+        <NameDialog
+          duplicateMessage="Ya existe un proyecto con ese nombre."
           title="Nuevo proyecto"
           submitLabel="Crear"
           onSubmit={async (name) => {

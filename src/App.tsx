@@ -3,16 +3,19 @@ import { RouterProvider } from "react-router";
 
 import { DatabaseError } from "./components/DatabaseError";
 import { useProjectStore } from "./features/projects/store";
+import { useTagStore } from "./features/tags/store";
 import { createRouter } from "./router";
 
 export function App() {
   const [router] = useState(createRouter);
   const load = useProjectStore((state) => state.load);
+  const loadTags = useTagStore((state) => state.load);
   const unavailable = useProjectStore((state) => state.unavailable);
 
   useEffect(() => {
     void load();
-  }, [load]);
+    void loadTags();
+  }, [load, loadTags]);
 
   return (
     <div className="bg-white text-neutral-900 dark:bg-neutral-900 dark:text-neutral-100">

@@ -3,12 +3,12 @@ import { useState } from "react";
 import { Navigate, useParams } from "react-router";
 
 import { Button } from "../../../components/Button";
+import { NameDialog } from "../../../components/NameDialog";
 import type { TaskCount } from "../../../data/repository";
 import { TaskList } from "../../tasks/components/TaskList";
 import { useProjectStore } from "../store";
 import { DEFAULT_PROJECT_ID } from "../types";
 import { DeleteProjectDialog } from "./DeleteProjectDialog";
-import { ProjectNameDialog } from "./ProjectNameDialog";
 
 export function ProjectView() {
   const { projectId } = useParams();
@@ -53,7 +53,8 @@ export function ProjectView() {
       </header>
       <TaskList key={id} projectId={id} />
       {renaming && (
-        <ProjectNameDialog
+        <NameDialog
+          duplicateMessage="Ya existe un proyecto con ese nombre."
           title="Renombrar proyecto"
           submitLabel="Guardar"
           initialName={name}

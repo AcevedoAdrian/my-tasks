@@ -2,6 +2,8 @@ import { ChevronDown, ChevronUp } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "../../../components/Button";
+import { TagChip } from "../../tags/components/TagChip";
+import type { Tag } from "../../tags/types";
 import { describeDates } from "../dates";
 import type { Recent } from "../store";
 import type { Task } from "../types";
@@ -10,11 +12,12 @@ interface Props {
   task: Task;
   /** Shown under the title in views that mix projects. */
   projectName?: string;
+  tags: Tag[];
   onToggle: () => void;
   onOpen: () => void;
 }
 
-export function TaskItem({ task, projectName, onToggle, onOpen }: Props) {
+export function TaskItem({ task, projectName, tags, onToggle, onOpen }: Props) {
   const [expanded, setExpanded] = useState(false);
   const completed = task.completedAt !== null;
   const Chevron = expanded ? ChevronUp : ChevronDown;
@@ -39,6 +42,13 @@ export function TaskItem({ task, projectName, onToggle, onOpen }: Props) {
             {task.title}
           </span>
           {projectName && <span className="block text-sm text-neutral-500">{projectName}</span>}
+          {tags.length > 0 && (
+            <span className="mt-1 flex flex-wrap gap-1">
+              {tags.map((tag) => (
+                <TagChip key={tag.id} name={tag.name} color={tag.color} />
+              ))}
+            </span>
+          )}
         </button>
         {expanded && task.description && (
           <p className="mt-1 text-sm break-words whitespace-pre-wrap">{task.description}</p>

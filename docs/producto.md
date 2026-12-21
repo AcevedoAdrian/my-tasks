@@ -63,8 +63,9 @@ Valen para proyectos, etiquetas, tipos de actor y actores:
 
 ### Etiquetas
 - Crear, renombrar, cambiar el color y borrar. Se administran desde la barra lateral.
+- Al crear una desde la barra lateral se pide solo el nombre y se pasa a ver la etiqueta nueva. El nombre y el color se cambian con ✎ desde su vista.
 - Se ordenan alfabéticamente.
-- El color se elige de una paleta fija, con colores que funcionen en tema claro y oscuro. A una etiqueta nueva se le asigna solo el color menos usado de la paleta.
+- El color se elige de una paleta fija (rojo, naranja, ámbar, verde, turquesa, azul, violeta y rosa), con colores que funcionen en tema claro y oscuro. A una etiqueta nueva se le asigna solo el color menos usado de la paleta.
 - Al elegir una etiqueta en la barra lateral se ven sus tareas de **todos los proyectos**.
 - Al borrar una se pide confirmación: "Se va a quitar de N tareas". Las tareas no se borran.
 

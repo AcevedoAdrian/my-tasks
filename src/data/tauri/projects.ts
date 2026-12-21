@@ -1,17 +1,13 @@
 import { z } from "zod";
 
 import { projectSchema } from "../../features/projects/types";
-import { cleanName, toNameKey } from "../../lib/names";
 import type { ProjectRepository } from "../repository";
 import { command } from "./command";
+import { named } from "./names";
 
 const projectsSchema = z.array(projectSchema);
 const taskCountSchema = z.object({ pending: z.int(), completed: z.int() });
 const nothing = z.unknown();
-
-function named(name: string) {
-  return { name: cleanName(name), nameKey: toNameKey(name) };
-}
 
 export const projectRepository: ProjectRepository = {
   list: () => command("list_projects", projectsSchema),

@@ -2,6 +2,7 @@ mod backups;
 mod db;
 mod error;
 mod projects;
+mod tags;
 mod tasks;
 
 use tauri::Manager;
@@ -28,6 +29,11 @@ pub fn run() {
             tasks::reopen_task,
             tasks::delete_task,
             tasks::restore_task,
+            tags::list_tags,
+            tags::create_tag,
+            tags::update_tag,
+            tags::count_tag_tasks,
+            tags::delete_tag,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

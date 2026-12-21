@@ -12,6 +12,8 @@ fn input(id: &str) -> TaskInput {
         title: format!("Task {id}"),
         description: None,
         action_number: None,
+        tag_ids: Vec::new(),
+        new_tags: Vec::new(),
     }
 }
 
@@ -207,5 +209,56 @@ fn restores_to_the_default_project_if_its_project_is_gone() {
 
         let restored = &list(&pool, &ALL, false).await.unwrap()[0];
         assert_eq!(restored.project_id, DEFAULT_PROJECT_ID);
+    });
+}
+
+fn new_tag(id: &str) -> NewTag {
+    NewTag {
+        id: id.to_string(),
+        name: id.to_string(),
+        name_key: id.to_string(),
+        color: "blue".to_string(),
+    }
+}
+
+#[test]
+fn saves_the_tags_and_lists_the_tasks_of_a_tag() {
+    block_on(async {
+        let pool = database_with(&["plain"]).await;
+        let task = TaskInput {
+            new_tags: vec![new_tag("web")],
+            ..input("tagged")
+        };
+        create(&pool, &task).await.unwrap();
+        let view = TaskView::Tag {
+            tag_id: "web".to_string(),
+        };
+
+        assert_eq!(ids(&pool, &view, false).await, ["tagged"]);
+        assert_eq!(list(&pool, &view, false).await.unwrap()[0].tag_ids, ["web"]);
+
+        update(&pool, &input("tagged")).await.unwrap();
+        assert!(ids(&pool, &view, false).await.is_empty());
+    });
+}
+
+#[test]
+fn does_not_save_the_task_if_a_tag_cannot_be_assigned() {
+    block_on(async {
+        let pool = open_in_memory().await;
+        let task = TaskInput {
+            tag_ids: vec!["missing".to_string()],
+            new_tags: vec![new_tag("web")],
+            ..input("a")
+        };
+
+        assert!(create(&pool, &task).await.is_err());
+
+        assert!(ids(&pool, &ALL, false).await.is_empty());
+        let tags: i64 = sqlx::query_scalar("SELECT count(*) FROM tags")
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+        assert_eq!(tags, 0);
     });
 }

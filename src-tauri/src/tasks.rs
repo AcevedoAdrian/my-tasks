@@ -1,10 +1,11 @@
 use serde::{Deserialize, Serialize};
-use sqlx::SqlitePool;
+use sqlx::{SqliteConnection, SqlitePool};
 use tauri::State;
 
 use crate::db::Database;
 use crate::error::CommandError;
 use crate::projects::DEFAULT_PROJECT_ID;
+use crate::tags::{self, NewTag};
 
 #[derive(Debug, PartialEq, Serialize, Deserialize)]
 pub struct ActionNumber {
@@ -20,8 +21,8 @@ pub struct Task {
     title: String,
     description: Option<String>,
     action_number: Option<ActionNumber>,
-    // Filled in once tags and actors can be assigned.
     tag_ids: Vec<String>,
+    // Filled in once actors can be assigned.
     actor_ids: Vec<String>,
     completed_at: Option<String>,
     created_at: String,
@@ -37,6 +38,8 @@ struct TaskRow {
     as_year: Option<i64>,
     completed_at: Option<String>,
     created_at: String,
+    /// Comma separated.
+    tag_ids: Option<String>,
 }
 
 impl From<TaskRow> for Task {
@@ -50,7 +53,10 @@ impl From<TaskRow> for Task {
                 .as_number
                 .zip(row.as_year)
                 .map(|(number, year)| ActionNumber { number, year }),
-            tag_ids: Vec::new(),
+            tag_ids: row
+                .tag_ids
+                .map(|ids| ids.split(',').map(str::to_string).collect())
+                .unwrap_or_default(),
             actor_ids: Vec::new(),
             completed_at: row.completed_at,
             created_at: row.created_at,
@@ -67,6 +73,10 @@ pub enum TaskView {
         #[serde(rename = "projectId")]
         project_id: String,
     },
+    Tag {
+        #[serde(rename = "tagId")]
+        tag_id: String,
+    },
 }
 
 /// The editable fields of a task.
@@ -78,6 +88,8 @@ pub struct TaskInput {
     title: String,
     description: Option<String>,
     action_number: Option<ActionNumber>,
+    tag_ids: Vec<String>,
+    new_tags: Vec<NewTag>,
 }
 
 #[tauri::command]
@@ -131,35 +143,47 @@ async fn list(
     view: &TaskView,
     completed: bool,
 ) -> Result<Vec<Task>, CommandError> {
-    let project_id = match view {
-        TaskView::All => None,
-        TaskView::Project { project_id } => Some(project_id.as_str()),
+    let (project_id, tag_id) = match view {
+        TaskView::All => (None, None),
+        TaskView::Project { project_id } => (Some(project_id.as_str()), None),
+        TaskView::Tag { tag_id } => (None, Some(tag_id.as_str())),
     };
     let rows: Vec<TaskRow> = sqlx::query_as(
         "SELECT tasks.id, tasks.project_id, tasks.title, tasks.description,
-                tasks.as_number, tasks.as_year, tasks.completed_at, tasks.created_at
+                tasks.as_number, tasks.as_year, tasks.completed_at, tasks.created_at,
+                (SELECT group_concat(task_tags.tag_id)
+                 FROM task_tags
+                 JOIN tags ON tags.id = task_tags.tag_id AND tags.deleted_at IS NULL
+                 WHERE task_tags.task_id = tasks.id AND task_tags.deleted_at IS NULL) AS tag_ids
          FROM tasks
          JOIN projects ON projects.id = tasks.project_id AND projects.deleted_at IS NULL
          WHERE tasks.deleted_at IS NULL
              AND (tasks.completed_at IS NOT NULL) = $1
              AND ($2 IS NULL OR tasks.project_id = $2)
+             AND ($3 IS NULL OR EXISTS (
+                 SELECT 1 FROM task_tags
+                 WHERE task_id = tasks.id AND tag_id = $3 AND deleted_at IS NULL))
          ORDER BY CASE WHEN $1 THEN tasks.completed_at ELSE tasks.created_at END DESC, tasks.id",
     )
     .bind(completed)
     .bind(project_id)
+    .bind(tag_id)
     .fetch_all(pool)
     .await?;
     Ok(rows.into_iter().map(Task::from).collect())
 }
 
+/// Saves a new task and its tags, all or nothing.
 async fn create(pool: &SqlitePool, task: &TaskInput) -> Result<(), CommandError> {
     let action = task.action_number.as_ref();
+    let mut transaction = pool.begin().await?;
+    let now = now(&mut transaction).await?;
+
     // Inserting from `projects` rejects a deleted or missing project.
     let result = sqlx::query(
         "INSERT INTO tasks
              (id, project_id, title, description, as_number, as_year, created_at, updated_at)
-         SELECT $1, id, $3, $4, $5, $6,
-                strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+         SELECT $1, id, $3, $4, $5, $6, $7, $7
          FROM projects
          WHERE id = $2 AND deleted_at IS NULL",
     )
@@ -169,17 +193,33 @@ async fn create(pool: &SqlitePool, task: &TaskInput) -> Result<(), CommandError>
     .bind(&task.description)
     .bind(action.map(|action| action.number))
     .bind(action.map(|action| action.year))
-    .execute(pool)
+    .bind(&now)
+    .execute(&mut *transaction)
     .await?;
-    require_one_row(result.rows_affected(), "the project does not exist")
+    require_one_row(result.rows_affected(), "the project does not exist")?;
+
+    tags::assign(
+        &mut transaction,
+        &task.id,
+        &task.tag_ids,
+        &task.new_tags,
+        &now,
+    )
+    .await?;
+    transaction.commit().await?;
+    Ok(())
 }
 
+/// Saves the changes of a task and its tags, all or nothing.
 async fn update(pool: &SqlitePool, task: &TaskInput) -> Result<(), CommandError> {
     let action = task.action_number.as_ref();
+    let mut transaction = pool.begin().await?;
+    let now = now(&mut transaction).await?;
+
     let result = sqlx::query(
         "UPDATE tasks
          SET project_id = $2, title = $3, description = $4, as_number = $5, as_year = $6,
-             updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+             updated_at = $7
          WHERE id = $1 AND deleted_at IS NULL
              AND EXISTS (SELECT 1 FROM projects WHERE id = $2 AND deleted_at IS NULL)",
     )
@@ -189,12 +229,31 @@ async fn update(pool: &SqlitePool, task: &TaskInput) -> Result<(), CommandError>
     .bind(&task.description)
     .bind(action.map(|action| action.number))
     .bind(action.map(|action| action.year))
-    .execute(pool)
+    .bind(&now)
+    .execute(&mut *transaction)
     .await?;
     require_one_row(
         result.rows_affected(),
         "the task or the project does not exist",
+    )?;
+
+    tags::assign(
+        &mut transaction,
+        &task.id,
+        &task.tag_ids,
+        &task.new_tags,
+        &now,
     )
+    .await?;
+    transaction.commit().await?;
+    Ok(())
+}
+
+async fn now(connection: &mut SqliteConnection) -> Result<String, CommandError> {
+    let now = sqlx::query_scalar("SELECT strftime('%Y-%m-%dT%H:%M:%fZ', 'now')")
+        .fetch_one(connection)
+        .await?;
+    Ok(now)
 }
 
 /// Completing twice keeps the first date.

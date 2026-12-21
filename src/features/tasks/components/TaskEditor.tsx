@@ -4,6 +4,7 @@ import { type FormEvent, type KeyboardEvent, useRef, useState } from "react";
 import { Button } from "../../../components/Button";
 import { Modal } from "../../../components/Modal";
 import { useProjectStore } from "../../projects/store";
+import { TagPicker } from "../../tags/components/TagPicker";
 import { describeDates } from "../dates";
 import { useEditorStore } from "../editorStore";
 import type { TaskForm } from "../form";
@@ -121,6 +122,7 @@ export function TaskEditor({ form, task, onCreated }: Props) {
               ))}
             </select>
           </label>
+          <TagPicker value={form.tags} onChange={(tags) => change({ tags })} />
           <div className="flex items-center gap-2">
             A/S
             <input

@@ -2,6 +2,7 @@
 
 import type { Actor, ActorType } from "../features/actors/types";
 import type { Project } from "../features/projects/types";
+import type { TagColor } from "../features/tags/palette";
 import type { Tag } from "../features/tags/types";
 import type { ActionNumber, Task } from "../features/tasks/types";
 
@@ -34,12 +35,12 @@ export interface ProjectRepository {
 
 export type TaskView =
   | { kind: "all" }
-  | { kind: "project"; projectId: string; tagId?: string }
+  | { kind: "project"; projectId: string }
   | { kind: "tag"; tagId: string }
   | { kind: "actor"; actorId: string };
 
 /** Tags and actors that do not exist yet are created when the task is saved. */
-export type TagAssignment = { id: string } | { name: string; color: string };
+export type TagAssignment = { id: string } | { name: string; color: TagColor };
 
 export type ActorAssignment =
   | { id: string }
@@ -72,8 +73,8 @@ export interface TaskRepository {
 
 export interface TagRepository {
   list(): Promise<Tag[]>;
-  create(name: string, color: string): Promise<Tag>;
-  update(id: string, changes: { name: string; color: string }): Promise<void>;
+  create(name: string, color: TagColor): Promise<Tag>;
+  update(id: string, changes: { name: string; color: TagColor }): Promise<void>;
   /** Pending and completed tasks that have the tag. */
   countTasks(id: string): Promise<number>;
   delete(id: string): Promise<void>;

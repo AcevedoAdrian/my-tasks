@@ -1,15 +1,15 @@
-import type { LucideIcon } from "lucide-react";
+import type { ReactNode } from "react";
 import { NavLink } from "react-router";
 
 interface Props {
   to: string;
-  icon: LucideIcon;
+  icon: ReactNode;
   label: string;
   /** Pending tasks. Zero is not shown. */
   count: number;
 }
 
-export function SidebarLink({ to, icon: Icon, label, count }: Props) {
+export function SidebarLink({ to, icon, label, count }: Props) {
   return (
     <NavLink
       to={to}
@@ -23,7 +23,7 @@ export function SidebarLink({ to, icon: Icon, label, count }: Props) {
         }`
       }
     >
-      <Icon aria-hidden className="size-4 shrink-0" />
+      {icon}
       <span className="truncate">{label}</span>
       {count > 0 && <span className="ml-auto text-neutral-500">{count}</span>}
     </NavLink>

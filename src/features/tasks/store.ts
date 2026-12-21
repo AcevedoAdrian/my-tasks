@@ -4,6 +4,7 @@ import type { TaskDraft, TaskRepository, TaskView } from "../../data/repository"
 import { taskRepository } from "../../data/tauri/tasks";
 import { type Failure, toFailure } from "../../lib/failure";
 import { useProjectStore } from "../projects/store";
+import { useTagStore } from "../tags/store";
 import type { Task } from "./types";
 
 export const UNDO_TIMEOUT_MS = 5000;
@@ -160,6 +161,6 @@ export function createTaskStore(repository: TaskRepository, onChange: () => Prom
   });
 }
 
-export const useTaskStore = createTaskStore(taskRepository, () =>
-  useProjectStore.getState().load(),
-);
+export const useTaskStore = createTaskStore(taskRepository, async () => {
+  await Promise.all([useProjectStore.getState().load(), useTagStore.getState().load()]);
+});

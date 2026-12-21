@@ -1,4 +1,5 @@
-import type { TaskDraft } from "../../data/repository";
+import type { TagAssignment, TaskDraft } from "../../data/repository";
+import { toNameKey } from "../../lib/names";
 import { MAX_ACTION_NUMBER, MIN_ACTION_YEAR, type Task } from "./types";
 
 /** What the fields of the task editor hold, as written. */
@@ -10,6 +11,7 @@ export interface TaskForm {
   description: string;
   actionNumber: string;
   actionYear: string;
+  tags: TagAssignment[];
 }
 
 export interface FormErrors {
@@ -20,7 +22,11 @@ export interface FormErrors {
 
 export type Validation = { draft: TaskDraft } | { errors: FormErrors };
 
-export function newForm(projectId: string, currentYear: number): TaskForm {
+export function newForm(
+  projectId: string,
+  currentYear: number,
+  tags: TagAssignment[] = [],
+): TaskForm {
   return {
     id: null,
     projectId,
@@ -28,6 +34,7 @@ export function newForm(projectId: string, currentYear: number): TaskForm {
     description: "",
     actionNumber: "",
     actionYear: String(currentYear),
+    tags,
   };
 }
 
@@ -39,7 +46,16 @@ export function formFrom(task: Task, currentYear: number): TaskForm {
     description: task.description ?? "",
     actionNumber: task.actionNumber ? String(task.actionNumber.number) : "",
     actionYear: String(task.actionNumber?.year ?? currentYear),
+    tags: task.tagIds.map((id) => ({ id })),
   };
+}
+
+/** The same tags in another order are not a change. */
+function tagKeys(tags: TagAssignment[]): string {
+  return tags
+    .map((tag) => ("id" in tag ? tag.id : `new:${toNameKey(tag.name)}`))
+    .toSorted()
+    .join();
 }
 
 export function isSameForm(a: TaskForm, b: TaskForm): boolean {
@@ -49,7 +65,8 @@ export function isSameForm(a: TaskForm, b: TaskForm): boolean {
     a.title === b.title &&
     a.description === b.description &&
     a.actionNumber === b.actionNumber &&
-    a.actionYear === b.actionYear
+    a.actionYear === b.actionYear &&
+    tagKeys(a.tags) === tagKeys(b.tags)
   );
 }
 
@@ -86,7 +103,7 @@ export function validate(form: TaskForm, currentYear: number): Validation {
       title,
       description: form.description.trim() === "" ? null : form.description,
       actionNumber: number === "" ? null : { number: Number(number), year: Number(year) },
-      tags: [],
+      tags: form.tags,
       actors: [],
     },
   };
