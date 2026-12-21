@@ -2,6 +2,7 @@ use serde::{Deserialize, Serialize};
 use sqlx::{SqliteConnection, SqlitePool};
 use tauri::State;
 
+use crate::actors::{self, NewActor};
 use crate::db::Database;
 use crate::error::CommandError;
 use crate::projects::DEFAULT_PROJECT_ID;
@@ -22,7 +23,6 @@ pub struct Task {
     description: Option<String>,
     action_number: Option<ActionNumber>,
     tag_ids: Vec<String>,
-    // Filled in once actors can be assigned.
     actor_ids: Vec<String>,
     completed_at: Option<String>,
     created_at: String,
@@ -38,8 +38,14 @@ struct TaskRow {
     as_year: Option<i64>,
     completed_at: Option<String>,
     created_at: String,
-    /// Comma separated.
+    /// Comma separated, like `actor_ids`.
     tag_ids: Option<String>,
+    actor_ids: Option<String>,
+}
+
+fn split(ids: Option<String>) -> Vec<String> {
+    ids.map(|ids| ids.split(',').map(str::to_string).collect())
+        .unwrap_or_default()
 }
 
 impl From<TaskRow> for Task {
@@ -53,11 +59,8 @@ impl From<TaskRow> for Task {
                 .as_number
                 .zip(row.as_year)
                 .map(|(number, year)| ActionNumber { number, year }),
-            tag_ids: row
-                .tag_ids
-                .map(|ids| ids.split(',').map(str::to_string).collect())
-                .unwrap_or_default(),
-            actor_ids: Vec::new(),
+            tag_ids: split(row.tag_ids),
+            actor_ids: split(row.actor_ids),
             completed_at: row.completed_at,
             created_at: row.created_at,
         }
@@ -77,6 +80,10 @@ pub enum TaskView {
         #[serde(rename = "tagId")]
         tag_id: String,
     },
+    Actor {
+        #[serde(rename = "actorId")]
+        actor_id: String,
+    },
 }
 
 /// The editable fields of a task.
@@ -90,6 +97,8 @@ pub struct TaskInput {
     action_number: Option<ActionNumber>,
     tag_ids: Vec<String>,
     new_tags: Vec<NewTag>,
+    actor_ids: Vec<String>,
+    new_actors: Vec<NewActor>,
 }
 
 #[tauri::command]
@@ -143,18 +152,25 @@ async fn list(
     view: &TaskView,
     completed: bool,
 ) -> Result<Vec<Task>, CommandError> {
-    let (project_id, tag_id) = match view {
-        TaskView::All => (None, None),
-        TaskView::Project { project_id } => (Some(project_id.as_str()), None),
-        TaskView::Tag { tag_id } => (None, Some(tag_id.as_str())),
-    };
+    let (mut project_id, mut tag_id, mut actor_id) = (None, None, None);
+    match view {
+        TaskView::All => {}
+        TaskView::Project { project_id: id } => project_id = Some(id.as_str()),
+        TaskView::Tag { tag_id: id } => tag_id = Some(id.as_str()),
+        TaskView::Actor { actor_id: id } => actor_id = Some(id.as_str()),
+    }
     let rows: Vec<TaskRow> = sqlx::query_as(
         "SELECT tasks.id, tasks.project_id, tasks.title, tasks.description,
                 tasks.as_number, tasks.as_year, tasks.completed_at, tasks.created_at,
                 (SELECT group_concat(task_tags.tag_id)
                  FROM task_tags
                  JOIN tags ON tags.id = task_tags.tag_id AND tags.deleted_at IS NULL
-                 WHERE task_tags.task_id = tasks.id AND task_tags.deleted_at IS NULL) AS tag_ids
+                 WHERE task_tags.task_id = tasks.id AND task_tags.deleted_at IS NULL) AS tag_ids,
+                (SELECT group_concat(task_actors.actor_id)
+                 FROM task_actors
+                 JOIN actors ON actors.id = task_actors.actor_id AND actors.deleted_at IS NULL
+                 WHERE task_actors.task_id = tasks.id
+                     AND task_actors.deleted_at IS NULL) AS actor_ids
          FROM tasks
          JOIN projects ON projects.id = tasks.project_id AND projects.deleted_at IS NULL
          WHERE tasks.deleted_at IS NULL
@@ -163,17 +179,21 @@ async fn list(
              AND ($3 IS NULL OR EXISTS (
                  SELECT 1 FROM task_tags
                  WHERE task_id = tasks.id AND tag_id = $3 AND deleted_at IS NULL))
+             AND ($4 IS NULL OR EXISTS (
+                 SELECT 1 FROM task_actors
+                 WHERE task_id = tasks.id AND actor_id = $4 AND deleted_at IS NULL))
          ORDER BY CASE WHEN $1 THEN tasks.completed_at ELSE tasks.created_at END DESC, tasks.id",
     )
     .bind(completed)
     .bind(project_id)
     .bind(tag_id)
+    .bind(actor_id)
     .fetch_all(pool)
     .await?;
     Ok(rows.into_iter().map(Task::from).collect())
 }
 
-/// Saves a new task and its tags, all or nothing.
+/// Saves a new task with its tags and actors, all or nothing.
 async fn create(pool: &SqlitePool, task: &TaskInput) -> Result<(), CommandError> {
     let action = task.action_number.as_ref();
     let mut transaction = pool.begin().await?;
@@ -206,11 +226,19 @@ async fn create(pool: &SqlitePool, task: &TaskInput) -> Result<(), CommandError>
         &now,
     )
     .await?;
+    actors::assign(
+        &mut transaction,
+        &task.id,
+        &task.actor_ids,
+        &task.new_actors,
+        &now,
+    )
+    .await?;
     transaction.commit().await?;
     Ok(())
 }
 
-/// Saves the changes of a task and its tags, all or nothing.
+/// Saves the changes of a task, its tags and its actors, all or nothing.
 async fn update(pool: &SqlitePool, task: &TaskInput) -> Result<(), CommandError> {
     let action = task.action_number.as_ref();
     let mut transaction = pool.begin().await?;
@@ -242,6 +270,14 @@ async fn update(pool: &SqlitePool, task: &TaskInput) -> Result<(), CommandError>
         &task.id,
         &task.tag_ids,
         &task.new_tags,
+        &now,
+    )
+    .await?;
+    actors::assign(
+        &mut transaction,
+        &task.id,
+        &task.actor_ids,
+        &task.new_actors,
         &now,
     )
     .await?;

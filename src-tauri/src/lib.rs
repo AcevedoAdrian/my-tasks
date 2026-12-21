@@ -1,3 +1,5 @@
+mod actors;
+mod assignments;
 mod backups;
 mod db;
 mod error;
@@ -34,6 +36,13 @@ pub fn run() {
             tags::update_tag,
             tags::count_tag_tasks,
             tags::delete_tag,
+            actors::list_actors,
+            actors::list_actor_types,
+            actors::update_actor,
+            actors::count_actor_tasks,
+            actors::delete_actor,
+            actors::rename_actor_type,
+            actors::delete_actor_type,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

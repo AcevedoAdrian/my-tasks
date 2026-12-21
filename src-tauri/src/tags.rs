@@ -2,6 +2,7 @@ use serde::{Deserialize, Serialize};
 use sqlx::{SqliteConnection, SqlitePool};
 use tauri::State;
 
+use crate::assignments::{self, Links};
 use crate::db::Database;
 use crate::error::CommandError;
 
@@ -150,6 +151,20 @@ async fn delete(pool: &SqlitePool, id: &str) -> Result<(), CommandError> {
     require_one_row(result.rows_affected())
 }
 
+const LINKS: Links = Links {
+    current: "SELECT task_tags.tag_id
+              FROM task_tags
+              JOIN tags ON tags.id = task_tags.tag_id AND tags.deleted_at IS NULL
+              WHERE task_tags.task_id = $1 AND task_tags.deleted_at IS NULL",
+    remove: "UPDATE task_tags SET deleted_at = $3, updated_at = $3
+             WHERE task_id = $1 AND tag_id = $2",
+    // Selecting from `tags` rejects a deleted or missing tag.
+    add: "INSERT INTO task_tags (task_id, tag_id, created_at, updated_at)
+          SELECT $1, id, $3, $3 FROM tags WHERE id = $2 AND deleted_at IS NULL
+          ON CONFLICT (task_id, tag_id)
+              DO UPDATE SET deleted_at = NULL, updated_at = excluded.updated_at",
+};
+
 /// Leaves the task with exactly these tags, creating the new ones. Runs inside the
 /// transaction that saves the task.
 pub async fn assign(
@@ -163,46 +178,7 @@ pub async fn assign(
     for tag in new_tags {
         wanted.push(find_or_create(connection, tag, now).await?);
     }
-
-    // Assignments of deleted tags are not listed here, so they are never touched.
-    let current: Vec<String> = sqlx::query_scalar(
-        "SELECT task_tags.tag_id
-         FROM task_tags
-         JOIN tags ON tags.id = task_tags.tag_id AND tags.deleted_at IS NULL
-         WHERE task_tags.task_id = $1 AND task_tags.deleted_at IS NULL",
-    )
-    .bind(task_id)
-    .fetch_all(&mut *connection)
-    .await?;
-
-    for tag_id in current.iter().filter(|id| !wanted.contains(id)) {
-        sqlx::query(
-            "UPDATE task_tags SET deleted_at = $3, updated_at = $3
-             WHERE task_id = $1 AND tag_id = $2",
-        )
-        .bind(task_id)
-        .bind(tag_id)
-        .bind(now)
-        .execute(&mut *connection)
-        .await?;
-    }
-
-    for tag_id in wanted.iter().filter(|id| !current.contains(id)) {
-        // Selecting from `tags` rejects a deleted or missing tag.
-        let result = sqlx::query(
-            "INSERT INTO task_tags (task_id, tag_id, created_at, updated_at)
-             SELECT $1, id, $3, $3 FROM tags WHERE id = $2 AND deleted_at IS NULL
-             ON CONFLICT (task_id, tag_id)
-                 DO UPDATE SET deleted_at = NULL, updated_at = excluded.updated_at",
-        )
-        .bind(task_id)
-        .bind(tag_id)
-        .bind(now)
-        .execute(&mut *connection)
-        .await?;
-        require_one_row(result.rows_affected())?;
-    }
-    Ok(())
+    assignments::replace(connection, &LINKS, task_id, &wanted, now).await
 }
 
 /// Returns the ID of the tag with that name, inserting it if there is none.

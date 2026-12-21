@@ -18,19 +18,21 @@ type Row = { task: Task; recent?: Recent };
 const newestFirst = (a: Row, b: Row) =>
   b.task.createdAt.localeCompare(a.task.createdAt) || a.task.id.localeCompare(b.task.id);
 
-/** The tasks of a project or of a tag, or all of them without either. */
+/** The tasks of a project, a tag or an actor, or all of them without any. */
 interface Props {
   projectId?: string;
   tagId?: string;
+  actorId?: string;
 }
 
-function viewOf({ projectId, tagId }: Props): TaskView {
+function viewOf({ projectId, tagId, actorId }: Props): TaskView {
   if (projectId) return { kind: "project", projectId };
   if (tagId) return { kind: "tag", tagId };
+  if (actorId) return { kind: "actor", actorId };
   return { kind: "all" };
 }
 
-export function TaskList({ projectId, tagId }: Props) {
+export function TaskList({ projectId, tagId, actorId }: Props) {
   const { view, pending, completed, loaded, recent } = useTaskStore();
   const show = useTaskStore((state) => state.show);
   const complete = useTaskStore((state) => state.complete);
@@ -46,12 +48,13 @@ export function TaskList({ projectId, tagId }: Props) {
   const addButton = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    void show(viewOf({ projectId, tagId }));
+    void show(viewOf({ projectId, tagId, actorId }));
     return () => discard();
-  }, [projectId, tagId, show, discard]);
+  }, [projectId, tagId, actorId, show, discard]);
 
   // Until `show` runs, the store still holds the tasks of the previous view.
-  if (!view || JSON.stringify(view) !== JSON.stringify(viewOf({ projectId, tagId }))) return null;
+  const wanted = viewOf({ projectId, tagId, actorId });
+  if (!view || JSON.stringify(view) !== JSON.stringify(wanted)) return null;
 
   // Only a project view filters. A tag deleted meanwhile stops filtering.
   const filter = tags.some((tag) => tag.id === chosenFilter) ? chosenFilter : null;
@@ -63,7 +66,9 @@ export function TaskList({ projectId, tagId }: Props) {
     : [];
 
   const inView = (task: Task) =>
-    (!projectId || task.projectId === projectId) && (!tagId || task.tagIds.includes(tagId));
+    (!projectId || task.projectId === projectId) &&
+    (!tagId || task.tagIds.includes(tagId)) &&
+    (!actorId || task.actorIds.includes(actorId));
   const rows: Row[] = [
     ...pending.filter((task) => !recent[task.id]).map((task) => ({ task })),
     ...Object.values(recent)
@@ -83,9 +88,12 @@ export function TaskList({ projectId, tagId }: Props) {
   }
 
   function addTask() {
-    const preset = tagId ?? filter;
-    const year = new Date().getFullYear();
-    open(newForm(projectId ?? DEFAULT_PROJECT_ID, year, preset ? [{ id: preset }] : []));
+    const tag = tagId ?? filter;
+    const preset = {
+      tags: tag ? [{ id: tag }] : [],
+      actors: actorId ? [{ id: actorId }] : [],
+    };
+    open(newForm(projectId ?? DEFAULT_PROJECT_ID, new Date().getFullYear(), preset));
   }
 
   function renderTask(task: Task, onToggle: () => void) {

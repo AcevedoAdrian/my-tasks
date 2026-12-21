@@ -7,13 +7,15 @@ interface Props {
   label: string;
   /** Pending tasks. Zero is not shown. */
   count: number;
+  /** `false` keeps it highlighted in the views under it. */
+  end?: boolean;
 }
 
-export function SidebarLink({ to, icon, label, count }: Props) {
+export function SidebarLink({ to, icon, label, count, end = true }: Props) {
   return (
     <NavLink
       to={to}
-      end
+      end={end}
       title={label}
       className={({ isActive }) =>
         `flex items-center gap-2 rounded-md px-2 py-1.5 text-sm ${

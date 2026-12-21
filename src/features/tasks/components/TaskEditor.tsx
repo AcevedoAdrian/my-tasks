@@ -1,8 +1,10 @@
 import { Trash2 } from "lucide-react";
-import { type FormEvent, type KeyboardEvent, useRef, useState } from "react";
+import { type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from "react";
 
 import { Button } from "../../../components/Button";
 import { Modal } from "../../../components/Modal";
+import { ActorPicker } from "../../actors/components/ActorPicker";
+import { NewActorDialog } from "../../actors/components/NewActorDialog";
 import { useProjectStore } from "../../projects/store";
 import { TagPicker } from "../../tags/components/TagPicker";
 import { describeDates } from "../dates";
@@ -51,9 +53,22 @@ export function TaskEditor({ form, task, onCreated }: Props) {
   const requestClose = useEditorStore((state) => state.requestClose);
   const remove = useTaskStore((state) => state.remove);
   const [deleting, setDeleting] = useState(false);
+  /** The name written for an actor that is being created. */
+  const [newActor, setNewActor] = useState<string | null>(null);
   const container = useRef<HTMLDivElement>(null);
+  const actorField = useRef<HTMLInputElement>(null);
+  const creatingActor = useRef(false);
 
   useEditorGuard(container);
+
+  // Back to the field once the dialog is gone, so that Tab goes on from there.
+  useEffect(() => {
+    if (newActor !== null) creatingActor.current = true;
+    else if (creatingActor.current) {
+      creatingActor.current = false;
+      actorField.current?.focus();
+    }
+  }, [newActor]);
 
   async function submit(event?: FormEvent) {
     event?.preventDefault();
@@ -122,6 +137,12 @@ export function TaskEditor({ form, task, onCreated }: Props) {
               ))}
             </select>
           </label>
+          <ActorPicker
+            ref={actorField}
+            value={form.actors}
+            onChange={(actors) => change({ actors })}
+            onCreate={setNewActor}
+          />
           <TagPicker value={form.tags} onChange={(tags) => change({ tags })} />
           <div className="flex items-center gap-2">
             A/S
@@ -169,6 +190,15 @@ export function TaskEditor({ form, task, onCreated }: Props) {
           </Button>
         </div>
       </form>
+      {/* Outside the form: its own form cannot be nested in it. */}
+      {newActor !== null && (
+        <NewActorDialog
+          name={newActor}
+          selected={form.actors}
+          onCreate={(actor) => change({ actors: [...form.actors, actor] })}
+          onClose={() => setNewActor(null)}
+        />
+      )}
       {deleting && task && (
         <Modal title="Borrar tarea" onClose={() => setDeleting(false)}>
           <p className="break-words">¿Borrar "{task.title}"?</p>

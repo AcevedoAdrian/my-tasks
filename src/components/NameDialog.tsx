@@ -11,8 +11,12 @@ interface Props {
   /** Said when another record already has the name. */
   duplicateMessage: string;
   initialName?: string;
+  /** Extra fields, above the name. */
+  header?: ReactNode;
   /** Extra fields, under the name. */
   children?: ReactNode;
+  /** Why the name cannot be used, when that is known before saving. */
+  validate?: (name: string) => string | null;
   onSubmit: (name: string) => Promise<void>;
   onClose: () => void;
 }
@@ -25,8 +29,9 @@ export function NameDialog(props: Props) {
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    if (cleanName(name) === "") {
-      setError({ message: "Escribí un nombre." });
+    const problem = cleanName(name) === "" ? "Escribí un nombre." : props.validate?.(name);
+    if (problem) {
+      setError({ message: problem });
       return;
     }
     setSaving(true);
@@ -47,6 +52,7 @@ export function NameDialog(props: Props) {
   return (
     <Modal title={props.title} onClose={props.onClose}>
       <form onSubmit={(event) => void submit(event)} noValidate>
+        {props.header}
         <label className="block text-sm">
           Nombre
           <input

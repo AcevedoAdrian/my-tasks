@@ -1,5 +1,6 @@
-import type { TagAssignment, TaskDraft } from "../../data/repository";
+import type { ActorAssignment, TagAssignment, TaskDraft } from "../../data/repository";
 import { toNameKey } from "../../lib/names";
+import { assignmentKey } from "../actors/suggestions";
 import { MAX_ACTION_NUMBER, MIN_ACTION_YEAR, type Task } from "./types";
 
 /** What the fields of the task editor hold, as written. */
@@ -12,6 +13,7 @@ export interface TaskForm {
   actionNumber: string;
   actionYear: string;
   tags: TagAssignment[];
+  actors: ActorAssignment[];
 }
 
 export interface FormErrors {
@@ -25,7 +27,7 @@ export type Validation = { draft: TaskDraft } | { errors: FormErrors };
 export function newForm(
   projectId: string,
   currentYear: number,
-  tags: TagAssignment[] = [],
+  preset: { tags?: TagAssignment[]; actors?: ActorAssignment[] } = {},
 ): TaskForm {
   return {
     id: null,
@@ -34,7 +36,8 @@ export function newForm(
     description: "",
     actionNumber: "",
     actionYear: String(currentYear),
-    tags,
+    tags: preset.tags ?? [],
+    actors: preset.actors ?? [],
   };
 }
 
@@ -47,6 +50,7 @@ export function formFrom(task: Task, currentYear: number): TaskForm {
     actionNumber: task.actionNumber ? String(task.actionNumber.number) : "",
     actionYear: String(task.actionNumber?.year ?? currentYear),
     tags: task.tagIds.map((id) => ({ id })),
+    actors: task.actorIds.map((id) => ({ id })),
   };
 }
 
@@ -54,6 +58,13 @@ export function formFrom(task: Task, currentYear: number): TaskForm {
 function tagKeys(tags: TagAssignment[]): string {
   return tags
     .map((tag) => ("id" in tag ? tag.id : `new:${toNameKey(tag.name)}`))
+    .toSorted()
+    .join();
+}
+
+function actorKeys(actors: ActorAssignment[]): string {
+  return actors
+    .map((actor) => assignmentKey(actor))
     .toSorted()
     .join();
 }
@@ -66,7 +77,8 @@ export function isSameForm(a: TaskForm, b: TaskForm): boolean {
     a.description === b.description &&
     a.actionNumber === b.actionNumber &&
     a.actionYear === b.actionYear &&
-    tagKeys(a.tags) === tagKeys(b.tags)
+    tagKeys(a.tags) === tagKeys(b.tags) &&
+    actorKeys(a.actors) === actorKeys(b.actors)
   );
 }
 
@@ -104,7 +116,7 @@ export function validate(form: TaskForm, currentYear: number): Validation {
       description: form.description.trim() === "" ? null : form.description,
       actionNumber: number === "" ? null : { number: Number(number), year: Number(year) },
       tags: form.tags,
-      actors: [],
+      actors: form.actors,
     },
   };
 }

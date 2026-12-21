@@ -3,6 +3,7 @@ import { create } from "zustand";
 import type { TaskDraft, TaskRepository, TaskView } from "../../data/repository";
 import { taskRepository } from "../../data/tauri/tasks";
 import { type Failure, toFailure } from "../../lib/failure";
+import { useActorStore } from "../actors/store";
 import { useProjectStore } from "../projects/store";
 import { useTagStore } from "../tags/store";
 import type { Task } from "./types";
@@ -162,5 +163,9 @@ export function createTaskStore(repository: TaskRepository, onChange: () => Prom
 }
 
 export const useTaskStore = createTaskStore(taskRepository, async () => {
-  await Promise.all([useProjectStore.getState().load(), useTagStore.getState().load()]);
+  await Promise.all([
+    useProjectStore.getState().load(),
+    useTagStore.getState().load(),
+    useActorStore.getState().load(),
+  ]);
 });

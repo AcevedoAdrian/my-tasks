@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { taskSchema } from "../../features/tasks/types";
-import type { TagAssignment, TaskRepository, TaskView } from "../repository";
+import type { ActorAssignment, TagAssignment, TaskRepository, TaskView } from "../repository";
 import { command } from "./command";
 import { named } from "./names";
 
@@ -22,13 +22,34 @@ function tagFields(tags: TagAssignment[]) {
   };
 }
 
+/** Splits the actors into the ones that exist and the ones to create. */
+function actorFields(actors: ActorAssignment[]) {
+  return {
+    actorIds: actors.flatMap((actor) => ("id" in actor ? [actor.id] : [])),
+    newActors: actors.flatMap((actor) => {
+      if ("id" in actor) return [];
+      const actorType =
+        "typeId" in actor
+          ? { existing: actor.typeId }
+          : { new: { id: crypto.randomUUID(), ...named(actor.typeName) } };
+      return [{ id: crypto.randomUUID(), ...named(actor.name), actorType }];
+    }),
+  };
+}
+
 export const taskRepository: TaskRepository = {
   listPending: (view) => list(view, false),
   listCompleted: (view) => list(view, true),
 
-  // Actors are saved from their own stage on: the form cannot add them yet.
-  async save({ id, projectId, title, description, actionNumber, tags }) {
-    const fields = { projectId, title, description, actionNumber, ...tagFields(tags) };
+  async save({ id, projectId, title, description, actionNumber, tags, actors }) {
+    const fields = {
+      projectId,
+      title,
+      description,
+      actionNumber,
+      ...tagFields(tags),
+      ...actorFields(actors),
+    };
     if (id === null) {
       await command("create_task", nothing, { task: { id: crypto.randomUUID(), ...fields } });
     } else {

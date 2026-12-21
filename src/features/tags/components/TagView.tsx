@@ -3,16 +3,12 @@ import { useState } from "react";
 import { Navigate, useParams } from "react-router";
 
 import { Button } from "../../../components/Button";
-import { Modal } from "../../../components/Modal";
+import { DeleteDialog } from "../../../components/DeleteDialog";
+import { removalWarning } from "../../../lib/removal";
 import { TaskList } from "../../tasks/components/TaskList";
 import { useTagStore } from "../store";
 import { EditTagDialog } from "./EditTagDialog";
 import { TagDot } from "./TagDot";
-
-function deletionWarning(count: number): string {
-  if (count === 0) return "Ninguna tarea tiene esta etiqueta.";
-  return `Se va a quitar de ${count} ${count === 1 ? "tarea" : "tareas"}.`;
-}
 
 export function TagView() {
   const { tagId } = useParams();
@@ -54,15 +50,12 @@ export function TagView() {
       <TaskList key={id} tagId={id} />
       {editing && <EditTagDialog tag={tag} onClose={() => setEditing(false)} />}
       {deleting !== null && (
-        <Modal title={`Borrar "${name}"`} onClose={() => setDeleting(null)}>
-          <p>{deletionWarning(deleting)}</p>
-          <div className="mt-4 flex justify-end gap-2">
-            <Button onClick={() => setDeleting(null)}>Cancelar</Button>
-            <Button variant="danger" onClick={() => void confirmDelete()}>
-              Borrar
-            </Button>
-          </div>
-        </Modal>
+        <DeleteDialog
+          title={`Borrar "${name}"`}
+          warning={removalWarning(deleting, "esta etiqueta")}
+          onConfirm={() => void confirmDelete()}
+          onClose={() => setDeleting(null)}
+        />
       )}
     </>
   );

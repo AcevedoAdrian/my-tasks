@@ -7,6 +7,7 @@ import {
 } from "../../data/repository";
 import { projectRepository } from "../../data/tauri/projects";
 import { type Failure, toFailure } from "../../lib/failure";
+import { useActorStore } from "../actors/store";
 import { useTagStore } from "../tags/store";
 import { DEFAULT_PROJECT_ID, type Project } from "./types";
 
@@ -98,6 +99,6 @@ export function createProjectStore(repository: ProjectRepository, onDelete: () =
   });
 }
 
-export const useProjectStore = createProjectStore(projectRepository, () =>
-  useTagStore.getState().load(),
-);
+export const useProjectStore = createProjectStore(projectRepository, async () => {
+  await Promise.all([useTagStore.getState().load(), useActorStore.getState().load()]);
+});

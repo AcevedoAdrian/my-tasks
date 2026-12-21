@@ -47,6 +47,7 @@ A futuro:  Componente → Store (Zustand) → Repository → API → Base de dat
 - Todo el SQL está en Rust. Ver `decisiones/002-sqlite-sin-orm.md`.
 - Una interfaz de repository chica por funcionalidad. Las operaciones que tocan varias tablas son una sola función (`saveTask`, `deleteProject`) y una sola transacción.
 - Las tareas viven en un solo store, sin copias en otros. Después de cada cambio se vuelven a leer la lista visible y los contadores.
+- Los tipos de actor son parte de la funcionalidad `actors`: comparten su repository y su store.
 - El filtro por etiqueta de un proyecto se aplica en la pantalla, sobre las tareas ya leídas.
 - El bloc abierto tiene su propio store (`features/tasks/editorStore.ts`), porque lo consultan la lista, los clicks fuera del bloc y el cierre de la app.
 
@@ -60,7 +61,7 @@ mis-tareas/
 │   ├── main.tsx
 │   ├── App.tsx
 │   ├── router.tsx              # React Router: vistas Todas, proyecto, etiqueta y actor
-│   ├── components/             # UI reutilizable: Button, Modal, SidebarLink, NameDialog, avisos de error
+│   ├── components/             # UI reutilizable: Button, Modal, SidebarLink, NameDialog, DeleteDialog, Autocomplete, avisos de error
 │   ├── layouts/
 │   │   └── MainLayout.tsx      # Sidebar + contenido
 │   ├── features/
@@ -71,9 +72,10 @@ mis-tareas/
 │   │   │   └── __tests__/
 │   │   ├── tasks/              # Misma forma
 │   │   ├── tags/               # Misma forma, más palette.ts y suggestions.ts
-│   │   └── actors/             # Misma forma
+│   │   └── actors/             # Misma forma, más suggestions.ts
 │   ├── lib/
 │   │   ├── names.ts            # Limpieza y comparación de nombres
+│   │   ├── removal.ts          # Aviso antes de borrar una etiqueta o un actor
 │   │   └── failure.ts          # Acciones que fallaron y se pueden reintentar
 │   ├── data/
 │   │   ├── repository.ts       # Interfaces, una por funcionalidad
@@ -101,7 +103,9 @@ mis-tareas/
 │   │   ├── tasks/tests.rs
 │   │   ├── tags.rs
 │   │   ├── tags/tests.rs
-│   │   └── actors.rs
+│   │   ├── actors.rs           # Actores y sus tipos
+│   │   ├── actors/tests.rs
+│   │   └── assignments.rs      # Asignar y quitar, común a etiquetas y actores
 │   ├── migrations/
 │   │   └── 001_init.sql
 │   ├── capabilities/           # Permisos de Tauri

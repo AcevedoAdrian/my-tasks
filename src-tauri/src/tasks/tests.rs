@@ -14,6 +14,8 @@ fn input(id: &str) -> TaskInput {
         action_number: None,
         tag_ids: Vec::new(),
         new_tags: Vec::new(),
+        actor_ids: Vec::new(),
+        new_actors: Vec::new(),
     }
 }
 
@@ -260,5 +262,37 @@ fn does_not_save_the_task_if_a_tag_cannot_be_assigned() {
             .await
             .unwrap();
         assert_eq!(tags, 0);
+    });
+}
+
+#[test]
+fn saves_the_actors_and_lists_the_tasks_of_an_actor() {
+    block_on(async {
+        let pool = database_with(&["other"]).await;
+        let mut task = input("task");
+        task.new_actors = vec![NewActor::of_type(
+            "sistemas",
+            "00000000-0000-4000-8000-000000000002",
+        )];
+        create(&pool, &task).await.unwrap();
+
+        let view = TaskView::Actor {
+            actor_id: "sistemas".to_string(),
+        };
+        assert_eq!(ids(&pool, &view, false).await, ["task"]);
+        let saved = list(&pool, &view, false).await.unwrap().remove(0);
+        assert_eq!(saved.actor_ids, ["sistemas"]);
+    });
+}
+
+#[test]
+fn does_not_save_the_task_if_an_actor_cannot_be_assigned() {
+    block_on(async {
+        let pool = database_with(&[]).await;
+        let mut task = input("task");
+        task.actor_ids = vec!["missing".to_string()];
+
+        assert!(create(&pool, &task).await.is_err());
+        assert!(ids(&pool, &ALL, false).await.is_empty());
     });
 }

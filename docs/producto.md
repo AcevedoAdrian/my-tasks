@@ -84,7 +84,7 @@ Valen para proyectos, etiquetas, tipos de actor y actores:
 - Son compartidos entre todos los proyectos y no tienen color.
 - Puede haber "Dirección · Compras" y "Área · Compras", pero no dos actores con el mismo tipo y nombre.
 - Se crean desde el bloc de la tarea: el campo autocompleta con los que ya existen y, si no está, ofrece crearlo pidiendo tipo y nombre.
-- Un actor se edita y se borra desde su vista, con ✎ y 🗑. Se puede cambiar el nombre y el tipo, y el cambio se ve en todas las tareas que lo tengan. Si queda igual a otro actor, se rechaza con un aviso: no se fusionan.
+- Un actor se edita y se borra desde su vista, con ✎ y 🗑. Se puede cambiar el nombre y el tipo, y el cambio se ve en todas las tareas que lo tengan. Si queda igual a otro actor, se rechaza con un aviso: no se fusionan. Al borrarlo se vuelve a la lista de Actores.
 - Al borrar uno se pide confirmación: "Se va a quitar de N tareas". Las tareas no se borran.
 - En la barra lateral ocupan **una sola línea**, "Actores", que abre la lista agrupada por tipo y con un buscador. Al elegir uno se ven sus tareas de todos los proyectos.
 - Las empresas a las que se remite un pedido **no** son actores: se cargan como etiquetas.
@@ -342,8 +342,9 @@ Lo precargado se puede quitar antes de guardar. Al editar no se precarga nada: e
 
 #### Autocompletado de actores y etiquetas
 - La lista muestra las sugerencias y, al final, **Crear "texto"**. La opción resaltada por defecto es la primera sugerencia.
-- Si lo escrito coincide exacto con uno existente, se usa ese y no se ofrece crear.
-- Para un actor, **Crear** abre el cuadro "Nuevo actor".
+- Si lo escrito coincide exacto con uno existente, queda resaltado primero y `Enter` lo usa.
+- En etiquetas, si el nombre ya existe no se ofrece crear. En actores **Crear** se ofrece siempre, porque otro tipo puede tener uno con el mismo nombre.
+- Para un actor, **Crear** abre el cuadro "Nuevo actor", que rechaza uno con el mismo tipo y nombre que otro.
 - Lo nuevo se graba recién al guardar la tarea. Si se cancela, no queda nada creado.
 
 #### Cambios sin guardar
