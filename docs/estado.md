@@ -4,7 +4,7 @@
 
 ## En curso
 
-Etapa 1, proyecto base, en la rama `chore/project-setup`. La pantalla actual solo muestra «Mis tareas». Queda probarla en WebKitGTK antes de llevarla a `dev`.
+Etapa 2, base de datos, en la rama `feat/database-schema`.
 
 ## Hecho
 
@@ -24,6 +24,7 @@ Etapa 1, proyecto base, en la rama `chore/project-setup`. La pantalla actual sol
 - [x] Revisión de la documentación frente al código y las decisiones. Pasaron `bun run check` (un test del título), `bun run build` y `cargo check --manifest-path src-tauri/Cargo.toml --locked --offline`.
 - [x] Definiciones previas a la migración inicial: borrado lógico en las tablas intermedias, ubicación del SQL y nombres únicos sin mayúsculas ni tildes → `decisiones/009-nombres-unicos.md`
 - [x] Revisión de la documentación con Codex, punto por punto. Las decisiones quedaron en `producto.md`, `arquitectura.md`, `convenciones.md`, `roadmap.md` y en las decisiones 002, 004, 005, 009 y 010. El SQL pasa a Rust, se suman los respaldos y cambia el orden de las etapas. Es un cambio solo de documentación.
+- [x] Etapa 1 probada en WebKitGTK (21/12/2026) y llevada a `dev`.
 
 ## Falta
 
