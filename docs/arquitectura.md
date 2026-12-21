@@ -2,13 +2,18 @@
 
 ## Stack
 
-Versiones verificadas el 16/12/2026. Al instalar, volver a comprobar que sean las últimas.
+Versiones verificadas el 16/12/2026; las de los paquetes y herramientas de Rust y WebKitGTK, el 21/12/2026. Al instalar, volver a comprobar que sean las últimas.
 
 | Tecnología | Versión | Para qué |
 |---|---|---|
 | Tauri (`@tauri-apps/api` / `@tauri-apps/cli`) | 2.13.0 / 2.13.1 | App de escritorio |
-| `@tauri-apps/plugin-sql` | 2.7.0 | Acceso a SQLite |
 | Rust | 1.100.1 | Parte nativa de Tauri |
+| `tauri` / `tauri-build` (crates) | 2.13.1 / 2.8.1 | Núcleo y compilación de Tauri |
+| `sqlx` | 0.9.1 | Acceso a SQLite desde Rust |
+| `serde` | 1.0.230 | Datos entre TypeScript y Rust |
+| `tauri-plugin-dialog` | 2.9.0 | Elegir archivos al exportar y restaurar |
+| WebKitGTK (`webkit2gtk4.1`) | 2.54.3 | Webview del sistema en Linux |
+| rustfmt / Clippy | 1.11.0 / 0.1.100 | Formato y linter de Rust |
 | TypeScript | 7.0.2 | Lenguaje |
 | React / React DOM | 19.3.1 | Interfaz |
 | `@types/react` / `@types/react-dom` | 19.3.4 / 19.3.0 | Tipos de React |
@@ -35,9 +40,13 @@ La app terminada no corre sobre Node ni sobre Bun: el frontend corre en el webvi
 - **Repository pattern:** el acceso a los datos está detrás de una interfaz.
 
 ```
-Hoy:       Componente → Store (Zustand) → Repository → SQLite
+Hoy:       Componente → Store (Zustand) → Repository → comando de Tauri (Rust) → SQLite
 A futuro:  Componente → Store (Zustand) → Repository → API → Base de datos
 ```
+
+- Todo el SQL está en Rust. Ver `decisiones/002-sqlite-sin-orm.md`.
+- Una interfaz de repository chica por funcionalidad. Las operaciones que tocan varias tablas son una sola función (`saveTask`, `deleteProject`) y una sola transacción.
+- Las tareas viven en un solo store, sin copias en otros. Después de cada cambio se vuelven a leer la lista visible y los contadores.
 
 ## Estructura de directorios
 
@@ -62,8 +71,8 @@ mis-tareas/
 │   │   ├── tags/               # Misma forma
 │   │   └── actors/             # Misma forma
 │   ├── data/
-│   │   ├── repository.ts       # Interfaz: qué se puede hacer con los datos
-│   │   └── sqlite/             # Implementación con Tauri + SQLite
+│   │   ├── repository.ts       # Interfaces, una por funcionalidad
+│   │   └── tauri/              # Implementación: llama a los comandos de Rust
 │   ├── styles/
 │   │   └── index.css           # Tailwind
 │   ├── __tests__/              # Tests de lo que no es de ninguna feature (App)
@@ -72,7 +81,13 @@ mis-tareas/
 ├── src-tauri/                  # Parte nativa (Rust)
 │   ├── src/
 │   │   ├── main.rs
-│   │   └── lib.rs
+│   │   ├── lib.rs
+│   │   ├── db.rs               # Conexión y migraciones
+│   │   ├── backups.rs          # Respaldos, exportar y restaurar
+│   │   ├── projects.rs         # Comandos y SQL de cada funcionalidad
+│   │   ├── tasks.rs
+│   │   ├── tags.rs
+│   │   └── actors.rs
 │   ├── migrations/
 │   │   └── 001_init.sql
 │   ├── capabilities/           # Permisos de Tauri
@@ -90,6 +105,8 @@ mis-tareas/
 ├── .oxlintrc.json
 └── .oxfmtrc.json
 ```
+
+La normalización de nombres, las fechas y la validación de formularios están en TypeScript. `src/lib/` se crea cuando dos funcionalidades compartan algo.
 
 ## Modelo de datos
 
@@ -124,7 +141,7 @@ deleted_at  opcional      updated_at                   PK (task_id, actor_id)
 - `task_tags` relaciona tareas con etiquetas (muchos a muchos).
 - Cada actor tiene un tipo (`actors.type_id`). Los tipos iniciales (Dirección, Área, Prosecretaría) se insertan en la migración inicial.
 - `task_actors` relaciona tareas con actores (muchos a muchos).
-- `as_number` y `as_year` forman la Actuación simple. Están los dos o ninguno.
+- `as_number` y `as_year` forman la Actuación simple: dos enteros, el número entre 1 y 9999999999 y el año entre 2000 y el actual. Están los dos o ninguno. Varias tareas pueden repetirlos.
 - `completed_at` vacío = pendiente. Con fecha = completada en ese momento.
 - `deleted_at` vacío = activo. Con fecha = en la papelera.
 - Quitarle una etiqueta o un actor a una tarea marca `deleted_at` en la fila de `task_tags` o `task_actors`. Volver a asignarlo limpia ese `deleted_at`, porque la fila ya existe.
@@ -132,6 +149,37 @@ deleted_at  opcional      updated_at                   PK (task_id, actor_id)
 - Son únicos `projects.name_key`, `tags.name_key`, `actor_types.name_key` y la combinación de `actors.type_id` + `actors.name_key`. La unicidad se aplica solo a los registros no borrados, para poder volver a usar el nombre de algo que está en la papelera.
 - Los cambios de esquema se hacen con una migración nueva. Una migración ya aplicada no se edita.
 
+### Cómo se guarda cada dato
+
+| Dato | Formato |
+|---|---|
+| ID | Texto en formato UUID |
+| Fechas | Texto en UTC con milisegundos (`2026-12-21T14:30:00.000Z`). En pantalla, hora local |
+| Título | Obligatorio, no puede ser solo espacios |
+| Descripción | Vacía o solo con espacios se guarda como `NULL` |
+| Nombres | Sin espacios al principio ni al final, y sin espacios dobles |
+| Color | Nombre de un color de la paleta (`blue`), no el código |
+
+### Reglas e índices
+
+- La base controla las claves foráneas (activadas en cada conexión), las asignaciones repetidas, los nombres únicos y que la A/S esté completa o vacía.
+- Rust controla, dentro de la transacción, que no se use un proyecto o un tipo borrado y que "Sin proyecto" no se modifique.
+- Cada operación usa una única fecha y hora para todo lo que modifica. Así, un proyecto y las tareas borradas con él comparten `deleted_at`.
+- Dos tareas con la misma fecha se ordenan por ID.
+- Índices: tareas por proyecto, por etiqueta y por actor. Los demás se agregan según las consultas reales.
+
+## Datos y respaldos
+
+| Qué | Dónde o cómo |
+|---|---|
+| Base de datos | `~/.local/share/com.mistareas.desktop/mis-tareas.db` |
+| Base de desarrollo | `mis-tareas-dev.db`, en la misma carpeta |
+| Respaldos automáticos | `backups/` en la misma carpeta (`backups-dev/` en desarrollo): uno por día al abrir y uno antes de cada migración. Se conservan los últimos 7 |
+
+- Actualizar el RPM no toca la base, porque está en la carpeta personal.
+- La base se crea solo si no existe. Si existe y no se puede abrir, se muestra el error y nunca se crea una vacía encima.
+- Si falla una migración, se deshace, se muestra el error y la app no sigue.
+
 ## Validación
 
-Zod define los schemas de los formularios y valida las filas que devuelve SQLite. Los tipos de TypeScript se derivan de los schemas con `z.infer`, para no escribirlos dos veces.
+Zod define los schemas de los formularios y valida lo que devuelven los comandos de Rust. Los tipos de TypeScript se derivan de los schemas con `z.infer`, para no escribirlos dos veces. Rust y la base vuelven a controlar las reglas críticas.

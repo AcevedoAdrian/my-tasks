@@ -34,7 +34,7 @@ Reglas para trabajar en `mis-tareas`, una app de escritorio de tareas (Tauri 2 +
 - `docs/convenciones.md`: código limpio, SOLID, tests, git
 - `docs/roadmap.md`: ideas a futuro
 - `docs/decisiones/001-tauri.md`: por qué Tauri
-- `docs/decisiones/002-sqlite-sin-orm.md`: por qué SQLite y sin Drizzle
+- `docs/decisiones/002-sqlite-sin-orm.md`: por qué SQLite sin ORM y con el SQL en Rust
 - `docs/decisiones/003-oxlint-oxfmt.md`: por qué Oxlint + Oxfmt
 - `docs/decisiones/004-features-y-repository.md`: por qué esta estructura
 - `docs/decisiones/005-borrado-logico.md`: por qué `deleted_at` y UUID
@@ -42,3 +42,4 @@ Reglas para trabajar en `mis-tareas`, una app de escritorio de tareas (Tauri 2 +
 - `docs/decisiones/007-proyecto-por-defecto.md`: por qué existe el proyecto "Sin proyecto"
 - `docs/decisiones/008-actores-como-campo-propio.md`: por qué los actores no son etiquetas
 - `docs/decisiones/009-nombres-unicos.md`: cómo se evitan los nombres duplicados
+- `docs/decisiones/010-respaldos.md`: cómo se protegen los datos

@@ -19,7 +19,8 @@ Cosas que queremos o podríamos querer **después** de la primera versión. Nada
 - [ ] Agrupar las tareas de un proyecto por etiqueta, como opción de vista
 - [ ] Vista "Hoy"
 - [ ] Tareas que se repiten
-- [ ] Búsqueda y filtros
+- [ ] Búsqueda general de tareas (por texto y por A/S) y filtros avanzados
+- [ ] Sincronizar datos entre dispositivos
 - [ ] Recordatorios
 - [ ] Estadísticas de cumplimiento
 

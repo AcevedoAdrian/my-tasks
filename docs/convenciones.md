@@ -37,8 +37,8 @@ Se aplica con criterio. Dos principios siempre, el resto cuando aporte.
 // Bien: el store conoce la interfaz
 const tasks = await taskRepository.findByProject(projectId)
 
-// Mal: el store conoce SQLite
-const tasks = await db.select("SELECT * FROM tasks WHERE project_id = $1", [projectId])
+// Mal: el store conoce cómo se obtienen los datos
+const tasks = await invoke("find_tasks_by_project", { projectId })
 ```
 
 ### Cuando aporte
@@ -57,13 +57,44 @@ No crear capas, clases o interfaces solo para cumplir con un principio.
 - Estilos con clases de Tailwind.
 - Todo componente tiene que verse bien en tema claro y en oscuro.
 
+## Rust
+
+- Formato con `rustfmt` y revisión con Clippy.
+- El SQL se escribe solo en Rust. Las operaciones con varios cambios van en una transacción.
+
+## Nombres de datos
+
+`snake_case` en SQLite y Rust, `camelCase` en TypeScript. Rust convierte al enviar los datos.
+
+## Validación y errores
+
+- TypeScript valida los formularios y las respuestas con Zod. Rust y la base controlan las reglas críticas.
+- Si falla un guardado, no se pierde lo escrito.
+- Una operación con varios cambios se aplica entera o no se aplica.
+- Los mensajes van en español y sin jerga. Un nombre repetido se distingue de un problema con la base.
+- Lo que falla se puede reintentar, cuando corresponda.
+
+El comportamiento en pantalla está en `producto.md`.
+
 ## Tests
 
 - Se escriben **junto con** cada funcionalidad (no TDD).
-- Vitest, y Testing Library para componentes.
-- Viven en `__tests__/` dentro de su feature.
+- Los de TypeScript viven en `__tests__/` dentro de su feature.
 - Se testea el comportamiento (qué ve o qué obtiene quien lo usa), no los detalles internos.
 - El nombre describe el caso: `it("hides the task after the undo timeout")`.
+
+| Qué se prueba | Con qué |
+|---|---|
+| Validaciones, nombres y fechas | Vitest |
+| Componentes y stores (con un repository de prueba) | Vitest y Testing Library |
+| SQL, migraciones y transacciones | `cargo test`, con una base SQLite temporal |
+| Integración en la app y RPM instalado en Fedora | A mano, con una lista de verificación |
+
+## Cuándo está terminada una funcionalidad
+
+- Pasan el formato, el linter y los tests, de TypeScript y de Rust.
+- Se probó en la app, en tema claro y oscuro.
+- La documentación está al día.
 
 ## Git
 

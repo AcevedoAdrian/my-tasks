@@ -1,6 +1,11 @@
 # Mis tareas
 
-Aplicación de escritorio para Fedora que permite llevar las tareas de trabajo organizadas en **proyectos** y **tareas**, clasificadas con **etiquetas**.
+Aplicación de escritorio para Fedora que reemplaza al cuaderno de tareas de trabajo, para saber qué está pendiente.
+
+- Las tareas se agrupan en **proyectos**.
+- Se clasifican con **etiquetas**.
+- Pueden indicar qué **actores** (direcciones, áreas, prosecretarías) están involucrados.
+- Pueden llevar el número de la **Actuación simple (A/S)** que las originó.
 
 ```
 Desarrollo                                  ← proyecto
@@ -48,6 +53,19 @@ La primera vez tarda más, porque compila la parte de Rust.
 | `bun run lint` | Oxlint, con reglas que usan los tipos |
 | `bun run typecheck` | Chequeo de tipos con TypeScript |
 | `bun run build` | Build del frontend en `dist/` |
+
+## Respaldos
+
+> Todavía no está implementado: la copia automática llega en la etapa 2 y los botones en la etapa 7.
+
+La app guarda una copia por día en `~/.local/share/com.mistareas.desktop/backups/`. Desde el botón **Respaldos** se puede exportar y restaurar.
+
+Para restaurar a mano:
+
+1. Cerrar la app.
+2. En `~/.local/share/com.mistareas.desktop/`, mover a otra carpeta `mis-tareas.db` y, si existen, los archivos `mis-tareas.db-wal`, `mis-tareas.db-shm` y `mis-tareas.db-journal`.
+3. Copiar ahí la copia elegida con el nombre `mis-tareas.db`.
+4. Abrir la app.
 
 ## Documentación
 

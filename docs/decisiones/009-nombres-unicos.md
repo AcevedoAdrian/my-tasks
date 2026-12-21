@@ -11,7 +11,8 @@ Proyectos, etiquetas, tipos de actor y actores no pueden tener nombres repetidos
 
 - Cada una de esas tablas tiene, además de `name`, una columna `name_key` calculada en TypeScript: minúsculas y sin tildes ni diéresis, conservando la `ñ` ("año" y "ano" son nombres distintos).
 - El índice único va sobre `name_key` (en actores, junto con `type_id`) y es parcial: `WHERE deleted_at IS NULL`.
-- En pantalla se muestra siempre `name`, como se escribió.
+- Antes de guardar `name` se quitan los espacios del principio y del final, y los dobles quedan en uno. Un nombre solo con espacios se rechaza.
+- En pantalla se muestra siempre `name`, como quedó guardado.
 
 ## Consecuencias
 
