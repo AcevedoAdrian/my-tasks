@@ -54,7 +54,7 @@ No crear capas, clases o interfaces solo para cumplir con un principio.
 - Componentes funcionales y hooks.
 - Un componente por archivo, en `PascalCase.tsx`.
 - Lo que usa una sola feature vive en esa feature. Lo que usan varias, en `src/components/`.
-- Estilos con clases de Tailwind.
+- Estilos con clases de Tailwind, siguiendo `guia-de-estilos.md`: los colores, la tipografía y los componentes comunes salen de ahí, no de clases sueltas.
 - Todo componente tiene que verse bien en tema claro y en oscuro.
 
 ## Rust

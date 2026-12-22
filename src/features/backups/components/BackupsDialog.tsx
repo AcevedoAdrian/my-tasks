@@ -24,10 +24,10 @@ export function BackupsDialog() {
       {step === "confirm" && <Confirmation />}
       {step === "restored" && <Restored />}
       {error && (
-        <div role="alert" className="mt-3 text-sm text-red-700 dark:text-red-400">
+        <div role="alert" className="mt-3 text-sm text-error">
           <p>{error.message}</p>
-          <details className="text-neutral-600 dark:text-neutral-400">
-            <summary>Ver detalle</summary>
+          <details className="text-muted">
+            <summary className="cursor-pointer">Ver detalle</summary>
             <p className="break-words">{error.detail}</p>
           </details>
         </div>
@@ -48,7 +48,7 @@ function Menu() {
           ? "Exportá una copia de todos tus datos para guardarla en otro lugar, o restaurá una copia anterior."
           : "Restaurá una copia anterior para volver a abrir tus datos."}
       </p>
-      <p className="text-sm text-neutral-600 dark:text-neutral-400">
+      <p className="text-sm text-muted">
         La app hace una copia por día al abrirse. Está en el mismo disco, así que no protege de una
         falla del disco: para eso, exportá una copia a otro lugar.
       </p>

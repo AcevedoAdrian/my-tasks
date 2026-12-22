@@ -1,6 +1,7 @@
-import { Plus } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { ChevronDown, ChevronRight, Plus } from "lucide-react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 
+import { Button } from "../../../components/Button";
 import type { TaskView } from "../../../data/repository";
 import { useProjectStore } from "../../projects/store";
 import { DEFAULT_PROJECT_ID } from "../../projects/types";
@@ -19,20 +20,25 @@ const newestFirst = (a: Row, b: Row) =>
   b.task.createdAt.localeCompare(a.task.createdAt) || a.task.id.localeCompare(b.task.id);
 
 /** The tasks of a project, a tag or an actor, or all of them without any. */
-interface Props {
+interface Filters {
   projectId?: string;
   tagId?: string;
   actorId?: string;
 }
 
-function viewOf({ projectId, tagId, actorId }: Props): TaskView {
+interface Props extends Filters {
+  /** The title of the view and its actions, shown next to "Agregar tarea". */
+  heading: ReactNode;
+}
+
+function viewOf({ projectId, tagId, actorId }: Filters): TaskView {
   if (projectId) return { kind: "project", projectId };
   if (tagId) return { kind: "tag", tagId };
   if (actorId) return { kind: "actor", actorId };
   return { kind: "all" };
 }
 
-export function TaskList({ projectId, tagId, actorId }: Props) {
+export function TaskList({ heading, projectId, tagId, actorId }: Props) {
   const { view, pending, completed, loaded, recent } = useTaskStore();
   const show = useTaskStore((state) => state.show);
   const complete = useTaskStore((state) => state.complete);
@@ -54,7 +60,7 @@ export function TaskList({ projectId, tagId, actorId }: Props) {
 
   // Until `show` runs, the store still holds the tasks of the previous view.
   const wanted = viewOf({ projectId, tagId, actorId });
-  if (!view || JSON.stringify(view) !== JSON.stringify(wanted)) return null;
+  const ready = view !== null && JSON.stringify(view) === JSON.stringify(wanted);
 
   // Only a project view filters. A tag deleted meanwhile stops filtering.
   const filter = tags.some((tag) => tag.id === chosenFilter) ? chosenFilter : null;
@@ -109,57 +115,61 @@ export function TaskList({ projectId, tagId, actorId }: Props) {
     );
   }
 
+  const Chevron = showCompleted ? ChevronDown : ChevronRight;
+
   return (
-    <section className="mt-4">
-      {filterTags.length > 0 && (
-        <TagFilter tags={filterTags} selected={filter} onSelect={setChosenFilter} />
-      )}
-      <button
-        ref={addButton}
-        type="button"
-        onClick={addTask}
-        className="mt-3 flex items-center gap-2 rounded-md px-2 py-1.5 text-blue-600 hover:bg-neutral-200 dark:text-blue-400 dark:hover:bg-neutral-800"
-      >
-        <Plus aria-hidden className="size-4" />
-        Agregar tarea
-      </button>
-      {form?.id === null && <TaskEditor form={form} onCreated={() => addButton.current?.focus()} />}
-      {loaded && rows.length === 0 && <p className="mt-4 text-neutral-500">{emptyMessage()}</p>}
-      <ul aria-label="Pendientes" className="divide-y divide-neutral-200 dark:divide-neutral-800">
-        {rows.map(({ task, recent: entry }) => (
-          <li key={task.id}>
-            {entry ? (
-              <RecentItem {...entry} onUndo={() => void undo(task.id)} />
-            ) : (
-              renderTask(task, () => void complete(task))
-            )}
-          </li>
-        ))}
-      </ul>
-      {done.length > 0 && (
-        <>
-          <button
-            type="button"
-            aria-expanded={showCompleted}
-            onClick={() => setShowCompleted(!showCompleted)}
-            className="mt-6 text-sm text-neutral-500 hover:underline"
-          >
-            {showCompleted ? "Ocultar" : "Mostrar"} completadas ({done.length})
-          </button>
-          {showCompleted && (
-            <ul
-              aria-label="Completadas"
-              className="divide-y divide-neutral-200 dark:divide-neutral-800"
-            >
-              {done
-                .filter((task) => !recent[task.id])
-                .map((task) => (
-                  <li key={task.id}>{renderTask(task, () => void reopen(task))}</li>
-                ))}
-            </ul>
+    <>
+      <header className="flex items-start gap-2">
+        {heading}
+        <Button ref={addButton} variant="primary" onClick={addTask}>
+          <Plus aria-hidden className="-ml-1" />
+          Agregar tarea
+        </Button>
+      </header>
+      {ready && (
+        <section className="mt-4">
+          {filterTags.length > 0 && (
+            <TagFilter tags={filterTags} selected={filter} onSelect={setChosenFilter} />
           )}
-        </>
+          {form?.id === null && (
+            <TaskEditor form={form} onCreated={() => addButton.current?.focus()} />
+          )}
+          {loaded && rows.length === 0 && <p className="mt-4 text-muted">{emptyMessage()}</p>}
+          <ul aria-label="Pendientes" className="divide-y divide-divider">
+            {rows.map(({ task, recent: entry }) => (
+              <li key={task.id}>
+                {entry ? (
+                  <RecentItem {...entry} onUndo={() => void undo(task.id)} />
+                ) : (
+                  renderTask(task, () => void complete(task))
+                )}
+              </li>
+            ))}
+          </ul>
+          {done.length > 0 && (
+            <>
+              <button
+                type="button"
+                aria-expanded={showCompleted}
+                onClick={() => setShowCompleted(!showCompleted)}
+                className="mt-6 flex items-center gap-1 rounded-sm text-sm font-medium text-muted transition-colors duration-150 hover:text-ink"
+              >
+                <Chevron aria-hidden size={16} />
+                {showCompleted ? "Ocultar" : "Mostrar"} completadas ({done.length})
+              </button>
+              {showCompleted && (
+                <ul aria-label="Completadas" className="divide-y divide-divider">
+                  {done
+                    .filter((task) => !recent[task.id])
+                    .map((task) => (
+                      <li key={task.id}>{renderTask(task, () => void reopen(task))}</li>
+                    ))}
+                </ul>
+              )}
+            </>
+          )}
+        </section>
       )}
-    </section>
+    </>
   );
 }

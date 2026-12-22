@@ -15,8 +15,13 @@ export function TagChip({ name, color, onRemove }: Props) {
     >
       <span className="break-all">{name}</span>
       {onRemove && (
-        <button type="button" aria-label={`Quitar etiqueta ${name}`} onClick={onRemove}>
-          <X aria-hidden className="size-3" />
+        <button
+          type="button"
+          aria-label={`Quitar etiqueta ${name}`}
+          onClick={onRemove}
+          className="rounded-full"
+        >
+          <X aria-hidden size={12} />
         </button>
       )}
     </span>

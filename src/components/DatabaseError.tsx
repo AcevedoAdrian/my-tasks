@@ -11,11 +11,11 @@ export function DatabaseError({ path, detail }: Props) {
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center gap-3 p-8 text-center">
-      <h1 className="text-2xl font-semibold">No se pudo abrir la base de datos</h1>
+      <h1 className="font-display text-title font-semibold">No se pudo abrir la base de datos</h1>
       <p>Tus datos no se modificaron. El archivo es:</p>
       <p className="font-mono text-sm break-all select-all">{path}</p>
-      <details className="max-w-xl text-sm text-neutral-600 dark:text-neutral-400">
-        <summary>Ver detalle</summary>
+      <details className="max-w-xl text-sm text-muted">
+        <summary className="cursor-pointer">Ver detalle</summary>
         <p className="break-words">{detail}</p>
       </details>
       <Button variant="primary" onClick={showBackups}>

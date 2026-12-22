@@ -2,8 +2,9 @@ import { Pencil, Trash2, Users } from "lucide-react";
 import { useState } from "react";
 import { Navigate, useParams } from "react-router";
 
-import { Button } from "../../../components/Button";
 import { DeleteDialog } from "../../../components/DeleteDialog";
+import { IconButton } from "../../../components/IconButton";
+import { ViewTitle } from "../../../components/ViewTitle";
 import { removalWarning } from "../../../lib/removal";
 import { TaskList } from "../../tasks/components/TaskList";
 import { useActorStore } from "../store";
@@ -38,19 +39,20 @@ export function ActorView() {
 
   return (
     <>
-      <header className="flex items-start gap-2">
-        <span className="flex h-8 items-center">
-          <Users aria-hidden className="size-5 shrink-0" />
-        </span>
-        <h1 className="mr-auto min-w-0 text-2xl font-semibold break-words">{label}</h1>
-        <Button aria-label="Editar actor" onClick={() => setEditing(true)}>
-          <Pencil aria-hidden className="size-4" />
-        </Button>
-        <Button aria-label="Borrar actor" onClick={() => void askToDelete()}>
-          <Trash2 aria-hidden className="size-4" />
-        </Button>
-      </header>
-      <TaskList key={id} actorId={id} />
+      <TaskList
+        key={id}
+        actorId={id}
+        heading={
+          <>
+            <span className="flex h-9 items-center text-muted">
+              <Users aria-hidden className="shrink-0" />
+            </span>
+            <ViewTitle>{label}</ViewTitle>
+            <IconButton label="Editar actor" icon={Pencil} onClick={() => setEditing(true)} />
+            <IconButton label="Borrar actor" icon={Trash2} onClick={() => void askToDelete()} />
+          </>
+        }
+      />
       {editing && <EditActorDialog actor={actor} onClose={() => setEditing(false)} />}
       {deleting !== null && (
         <DeleteDialog

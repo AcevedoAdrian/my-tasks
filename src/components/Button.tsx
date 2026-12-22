@@ -1,9 +1,9 @@
 import type { ComponentProps } from "react";
 
 const VARIANTS = {
-  primary: "bg-blue-600 text-white hover:bg-blue-700",
-  secondary: "hover:bg-neutral-200 dark:hover:bg-neutral-700",
-  danger: "bg-red-600 text-white hover:bg-red-700",
+  primary: "bg-primary text-on-primary hover:bg-primary-hover",
+  secondary: "bg-secondary text-on-secondary hover:bg-secondary-hover",
+  danger: "bg-danger text-on-danger hover:bg-danger-hover",
 };
 
 type Props = ComponentProps<"button"> & { variant?: keyof typeof VARIANTS };
@@ -12,7 +12,7 @@ export function Button({ variant = "secondary", type = "button", ...props }: Pro
   return (
     <button
       type={type}
-      className={`rounded-md px-3 py-1.5 text-sm font-medium disabled:opacity-50 ${VARIANTS[variant]}`}
+      className={`inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg px-4 text-sm font-semibold transition-colors duration-150 disabled:opacity-50 ${VARIANTS[variant]}`}
       {...props}
     />
   );

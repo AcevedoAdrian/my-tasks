@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+import { FIELD } from "../../../components/field";
 import { NameDialog } from "../../../components/NameDialog";
 import type { ActorAssignment } from "../../../data/repository";
 import { cleanName, toNameKey } from "../../../lib/names";
@@ -75,7 +76,7 @@ export function NewActorDialog({ name, selected, onCreate, onClose }: Props) {
               <input
                 value={typeName}
                 onChange={(event) => setTypeName(event.target.value)}
-                className="mt-1 w-full rounded-md border border-neutral-300 bg-transparent px-2 py-1.5 text-base dark:border-neutral-600"
+                className={`${FIELD} mt-1 w-full text-base`}
               />
             </label>
           )}

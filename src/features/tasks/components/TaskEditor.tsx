@@ -1,7 +1,7 @@
-import { Trash2 } from "lucide-react";
-import { type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from "react";
+import { type FormEvent, type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
 
 import { Button } from "../../../components/Button";
+import { FIELD } from "../../../components/field";
 import { Modal } from "../../../components/Modal";
 import { ActorPicker } from "../../actors/components/ActorPicker";
 import { NewActorDialog } from "../../actors/components/NewActorDialog";
@@ -22,13 +22,13 @@ interface Props {
   onCreated?: () => void;
 }
 
-const FIELD =
-  "rounded-md border border-neutral-300 bg-transparent px-2 py-1 dark:border-neutral-600 dark:bg-neutral-800";
+/** The names of the fields, aligned to the right next to their controls. */
+const LABEL = "justify-self-end text-muted";
 
 function ErrorText({ children }: { children?: string }) {
   if (!children) return null;
   return (
-    <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+    <p role="alert" className="text-sm text-error">
       {children}
     </p>
   );
@@ -55,6 +55,7 @@ export function TaskEditor({ form, task, onCreated }: Props) {
   const [deleting, setDeleting] = useState(false);
   /** The name written for an actor that is being created. */
   const [newActor, setNewActor] = useState<string | null>(null);
+  const projectField = useId();
   const container = useRef<HTMLDivElement>(null);
   const actorField = useRef<HTMLInputElement>(null);
   const creatingActor = useRef(false);
@@ -98,7 +99,7 @@ export function TaskEditor({ form, task, onCreated }: Props) {
         onSubmit={(event) => void submit(event)}
         onKeyDown={onKeyDown}
         noValidate
-        className="my-2 rounded-lg border border-neutral-300 p-3 shadow-sm dark:border-neutral-700"
+        className="my-3 rounded-xl bg-sheet p-4 shadow-sheet"
       >
         <input
           autoFocus
@@ -107,7 +108,7 @@ export function TaskEditor({ form, task, onCreated }: Props) {
           value={form.title}
           onChange={(event) => change({ title: event.target.value })}
           aria-invalid={errors.title !== undefined}
-          className="w-full bg-transparent text-lg font-medium outline-none"
+          className="focus-line w-full bg-transparent text-lg font-semibold placeholder:text-muted"
         />
         <ErrorText>{errors.title}</ErrorText>
         <textarea
@@ -120,32 +121,35 @@ export function TaskEditor({ form, task, onCreated }: Props) {
             grow(event.target);
             change({ description: event.target.value });
           }}
-          className="mt-2 max-h-48 w-full resize-none overflow-y-auto border-y border-neutral-200 bg-transparent py-2 outline-none dark:border-neutral-700"
+          className="focus-line mt-3 max-h-48 w-full resize-none overflow-y-auto border-y border-divider bg-transparent py-3 text-sm placeholder:text-muted"
         />
-        <div className="mt-2 flex flex-col items-start gap-2 text-sm">
-          <label className="flex items-center gap-2">
+        <div className="mt-3 grid grid-cols-[max-content_minmax(0,1fr)] items-center gap-x-3 gap-y-2 text-sm">
+          <label htmlFor={projectField} className={LABEL}>
             Proyecto
-            <select
-              value={form.projectId}
-              onChange={(event) => change({ projectId: event.target.value })}
-              className={FIELD}
-            >
-              {projects.map((project) => (
-                <option key={project.id} value={project.id}>
-                  {project.name}
-                </option>
-              ))}
-            </select>
           </label>
+          <select
+            id={projectField}
+            value={form.projectId}
+            onChange={(event) => change({ projectId: event.target.value })}
+            className={`${FIELD} min-w-0 justify-self-start`}
+          >
+            {projects.map((project) => (
+              <option key={project.id} value={project.id}>
+                {project.name}
+              </option>
+            ))}
+          </select>
+          <span className={LABEL}>Actores</span>
           <ActorPicker
             ref={actorField}
             value={form.actors}
             onChange={(actors) => change({ actors })}
             onCreate={setNewActor}
           />
+          <span className={LABEL}>Etiquetas</span>
           <TagPicker value={form.tags} onChange={(tags) => change({ tags })} />
+          <span className={LABEL}>A/S</span>
           <div className="flex items-center gap-2">
-            A/S
             <input
               aria-label="Número de A/S"
               inputMode="numeric"
@@ -164,23 +168,27 @@ export function TaskEditor({ form, task, onCreated }: Props) {
               className={`${FIELD} w-20`}
             />
           </div>
-          <ErrorText>{errors.actionNumber}</ErrorText>
-          <ErrorText>{errors.actionYear}</ErrorText>
+          {(errors.actionNumber ?? errors.actionYear) && (
+            <div className="col-start-2">
+              <ErrorText>{errors.actionNumber}</ErrorText>
+              <ErrorText>{errors.actionYear}</ErrorText>
+            </div>
+          )}
         </div>
-        {task && <p className="mt-2 text-xs text-neutral-500">{describeDates(task)}</p>}
+        {task && <p className="mt-3 text-xs text-muted">{describeDates(task)}</p>}
         {saveError && (
-          <div role="alert" className="mt-2 text-sm text-red-600 dark:text-red-400">
+          <div role="alert" className="mt-3 text-sm text-error">
             <p>No se pudo guardar la tarea.</p>
             <details>
-              <summary>Ver detalle</summary>
+              <summary className="cursor-pointer">Ver detalle</summary>
               <p className="break-words">{saveError}</p>
             </details>
           </div>
         )}
-        <div className="mt-3 flex items-center justify-end gap-2">
+        <div className="mt-4 flex items-center gap-2 border-t border-divider pt-4">
           {task && (
-            <Button aria-label="Borrar tarea" onClick={() => setDeleting(true)}>
-              <Trash2 aria-hidden className="size-4" />
+            <Button variant="danger" aria-label="Borrar tarea" onClick={() => setDeleting(true)}>
+              Borrar
             </Button>
           )}
           <span className="mr-auto" />

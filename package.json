@@ -18,6 +18,8 @@
     "check:rust": "cargo fmt --manifest-path src-tauri/Cargo.toml --check && cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets --locked -- -D warnings && cargo test --manifest-path src-tauri/Cargo.toml --locked"
   },
   "dependencies": {
+    "@fontsource-variable/dm-sans": "5.3.1",
+    "@fontsource/poppins": "5.3.1",
     "lucide-react": "1.94.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

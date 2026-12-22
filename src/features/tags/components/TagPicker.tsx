@@ -1,4 +1,3 @@
-import { Tag as TagIcon } from "lucide-react";
 import { useState } from "react";
 
 import { Autocomplete } from "../../../components/Autocomplete";
@@ -40,7 +39,6 @@ export function TagPicker({ value, onChange }: Props) {
 
   return (
     <div className="flex w-full flex-wrap items-center gap-1">
-      <TagIcon aria-hidden className="size-4 shrink-0" />
       {value.map((assignment) => {
         const tag = describeAssignment(assignment, tags);
         if (!tag) return null;

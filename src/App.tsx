@@ -1,3 +1,4 @@
+import { LucideProvider } from "lucide-react";
 import { useEffect, useState } from "react";
 import { RouterProvider } from "react-router";
 
@@ -8,6 +9,10 @@ import { useActorStore } from "./features/actors/store";
 import { useProjectStore } from "./features/projects/store";
 import { useTagStore } from "./features/tags/store";
 import { createRouter } from "./router";
+
+/** Every icon, unless it says otherwise. See docs/guia-de-estilos.md. */
+const ICON_SIZE = 18;
+const ICON_STROKE = 1.75;
 
 export function App() {
   const [router] = useState(createRouter);
@@ -26,13 +31,13 @@ export function App() {
   }, [load, loadTags, loadActors, loadBackupFailure]);
 
   return (
-    <div className="bg-white text-neutral-900 dark:bg-neutral-900 dark:text-neutral-100">
+    <LucideProvider size={ICON_SIZE} strokeWidth={ICON_STROKE}>
       {unavailable ? (
         <DatabaseError path={unavailable.path} detail={unavailable.message} />
       ) : (
         <RouterProvider router={router} />
       )}
       {backupsOpen && <BackupsDialog />}
-    </div>
+    </LucideProvider>
   );
 }

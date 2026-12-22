@@ -3,6 +3,7 @@ import { type FormEvent, type ReactNode, useState } from "react";
 import { DuplicateNameError } from "../data/repository";
 import { cleanName } from "../lib/names";
 import { Button } from "./Button";
+import { FIELD } from "./field";
 import { Modal } from "./Modal";
 
 interface Props {
@@ -63,11 +64,11 @@ export function NameDialog(props: Props) {
               setError(null);
             }}
             aria-invalid={error !== null}
-            className="mt-1 w-full rounded-md border border-neutral-300 bg-transparent px-2 py-1.5 text-base dark:border-neutral-600"
+            className={`${FIELD} mt-1 w-full text-base`}
           />
         </label>
         {error && (
-          <div role="alert" className="mt-2 text-sm text-red-600 dark:text-red-400">
+          <div role="alert" className="mt-2 text-sm text-error">
             <p>{error.message}</p>
             {error.detail && (
               <details>

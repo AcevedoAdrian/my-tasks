@@ -18,16 +18,25 @@ export function SidebarLink({ to, icon, label, count, end = true }: Props) {
       end={end}
       title={label}
       className={({ isActive }) =>
-        `flex items-center gap-2 rounded-md px-2 py-1.5 text-sm ${
+        `flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-sm transition-colors duration-150 ${
           isActive
-            ? "bg-neutral-200 font-semibold dark:bg-neutral-700"
-            : "hover:bg-neutral-200 dark:hover:bg-neutral-800"
+            ? "bg-selected font-semibold [&>svg]:text-primary"
+            : "font-medium hover:bg-hover [&>svg]:text-muted"
         }`
       }
     >
-      {icon}
-      <span className="truncate">{label}</span>
-      {count > 0 && <span className="ml-auto text-neutral-500">{count}</span>}
+      {({ isActive }) => (
+        <>
+          {icon}
+          <span className="truncate">{label}</span>
+          {count > 0 && (
+            // The secondary gray does not reach the contrast it needs on the selected background.
+            <span className={`ml-auto text-meta font-medium ${isActive ? "" : "text-muted"}`}>
+              {count}
+            </span>
+          )}
+        </>
+      )}
     </NavLink>
   );
 }

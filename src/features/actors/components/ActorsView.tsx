@@ -1,5 +1,7 @@
 import { useState } from "react";
 
+import { FIELD } from "../../../components/field";
+import { ViewTitle } from "../../../components/ViewTitle";
 import { toNameKey } from "../../../lib/names";
 import { useActorStore } from "../store";
 import { TypeGroup } from "./TypeGroup";
@@ -32,15 +34,15 @@ export function ActorsView() {
 
   return (
     <>
-      <header className="flex flex-wrap items-center gap-2">
-        <h1 className="mr-auto text-2xl font-semibold">Actores</h1>
+      <header className="flex flex-wrap items-start gap-2">
+        <ViewTitle>Actores</ViewTitle>
         <input
           type="search"
           aria-label="Buscar actor"
-          placeholder="Buscar..."
+          placeholder="Buscar…"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          className="rounded-md border border-neutral-300 bg-transparent px-2 py-1.5 text-sm dark:border-neutral-600"
+          className={`${FIELD} text-sm placeholder:text-muted`}
         />
       </header>
       {groups.map((group) => (
@@ -53,7 +55,7 @@ export function ActorsView() {
         />
       ))}
       {loaded && searching && groups.length === 0 && (
-        <p className="mt-4 text-neutral-500">Ningún actor con ese nombre</p>
+        <p className="mt-4 text-muted">Ningún actor con ese nombre</p>
       )}
     </>
   );

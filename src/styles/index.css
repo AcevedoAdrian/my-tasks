@@ -1,5 +1,117 @@
 @import "tailwindcss";
 
+/* The values of docs/guia-de-estilos.md. Colors are named by their use: each one has a light
+   value here and a dark one below, so components need no `dark:` variant. */
+@theme {
+  --font-sans: "DM Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Poppins", ui-sans-serif, system-ui, sans-serif;
+
+  --text-meta: 0.8125rem;
+  --text-meta--line-height: 1.25rem;
+  --text-brand: 1.375rem;
+  --text-brand--line-height: 1.75rem;
+  --text-title: 1.625rem;
+  --text-title--line-height: 2.25rem;
+
+  --radius-panel: 1.25rem;
+  --shadow-panel: 0 1px 2px rgb(37 35 31 / 0.04), 0 6px 20px rgb(37 35 31 / 0.05);
+  --shadow-sheet: 0 1px 3px rgb(37 35 31 / 0.07), 0 4px 12px rgb(37 35 31 / 0.04);
+
+  /* Identity colors, the same in both themes. */
+  --color-mist: #faf7f5;
+  --color-ochre: #c7965c;
+  --color-olive: #61593d;
+
+  --color-background: #f0e8e2;
+  --color-surface: #faf7f5;
+  --color-sheet: #fffdfa;
+  --color-ink: #25231f;
+  --color-muted: #6b635b;
+  --color-divider: #e3d6cc;
+  --color-separator: rgb(97 89 61 / 0.15);
+  --color-control: #8e8478;
+  --color-hover: rgb(97 89 61 / 0.05);
+  --color-selected: rgb(97 89 61 / 0.1);
+  --color-primary: #61593d;
+  --color-primary-hover: #4f4831;
+  --color-on-primary: #ffffff;
+  --color-success: #527a55;
+  --color-on-success: #ffffff;
+  --color-secondary: #e4ebf0;
+  --color-secondary-hover: #d5dfe7;
+  --color-on-secondary: #425b70;
+  --color-danger: #fce8e6;
+  --color-danger-hover: #f8d7d3;
+  --color-on-danger: #a33d32;
+  --color-error: #a33d32;
+
+  --animate-fill: fill 200ms ease-out;
+  --animate-check: check 200ms ease-out;
+
+  @keyframes fill {
+    from {
+      background-color: transparent;
+      border-color: var(--color-control);
+    }
+  }
+
+  @keyframes check {
+    from {
+      opacity: 0;
+      transform: scale(0.5);
+    }
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-background: #211f1b;
+    --color-surface: #2d2a25;
+    --color-sheet: #35312b;
+    --color-ink: #faf7f5;
+    --color-muted: #c4b9ae;
+    --color-divider: #474139;
+    --color-separator: rgb(188 175 131 / 0.15);
+    --color-control: #857c71;
+    --color-hover: rgb(188 175 131 / 0.08);
+    --color-selected: rgb(188 175 131 / 0.16);
+    --color-primary: #bcaf83;
+    --color-primary-hover: #cec29a;
+    --color-on-primary: #211f1b;
+    --color-success: #8db891;
+    --color-on-success: #211f1b;
+    --color-secondary: #323d47;
+    --color-secondary-hover: #3b4854;
+    --color-on-secondary: #c9d7e3;
+    --color-danger: #4a2724;
+    --color-danger-hover: #57302c;
+    --color-on-danger: #f3b8b0;
+    --color-error: #f0a99f;
+  }
+}
+
 :root {
   color-scheme: light dark;
+  accent-color: var(--color-primary);
+}
+
+/* Focus of the text fields without a box, in the bloc: a line under the text, as in a notebook,
+   instead of the outline around it. */
+@utility focus-line {
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 2px 0 0 var(--color-primary);
+  }
+}
+
+@layer base {
+  body {
+    background-color: var(--color-background);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
 }

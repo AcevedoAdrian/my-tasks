@@ -2,8 +2,9 @@ import { Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Navigate, useParams } from "react-router";
 
-import { Button } from "../../../components/Button";
+import { IconButton } from "../../../components/IconButton";
 import { NameDialog } from "../../../components/NameDialog";
+import { ViewTitle } from "../../../components/ViewTitle";
 import type { TaskCount } from "../../../data/repository";
 import { TaskList } from "../../tasks/components/TaskList";
 import { useProjectStore } from "../store";
@@ -38,20 +39,29 @@ export function ProjectView() {
 
   return (
     <>
-      <header className="flex items-start gap-2">
-        <h1 className="mr-auto min-w-0 text-2xl font-semibold break-words">{name}</h1>
-        {id !== DEFAULT_PROJECT_ID && (
+      <TaskList
+        key={id}
+        projectId={id}
+        heading={
           <>
-            <Button aria-label="Renombrar proyecto" onClick={() => setRenaming(true)}>
-              <Pencil aria-hidden className="size-4" />
-            </Button>
-            <Button aria-label="Borrar proyecto" onClick={() => void askToDelete()}>
-              <Trash2 aria-hidden className="size-4" />
-            </Button>
+            <ViewTitle>{name}</ViewTitle>
+            {id !== DEFAULT_PROJECT_ID && (
+              <>
+                <IconButton
+                  label="Renombrar proyecto"
+                  icon={Pencil}
+                  onClick={() => setRenaming(true)}
+                />
+                <IconButton
+                  label="Borrar proyecto"
+                  icon={Trash2}
+                  onClick={() => void askToDelete()}
+                />
+              </>
+            )}
           </>
-        )}
-      </header>
-      <TaskList key={id} projectId={id} />
+        }
+      />
       {renaming && (
         <NameDialog
           duplicateMessage="Ya existe un proyecto con ese nombre."

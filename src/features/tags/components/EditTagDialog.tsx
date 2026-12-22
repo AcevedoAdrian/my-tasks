@@ -30,7 +30,7 @@ export function EditTagDialog({ tag, onClose }: { tag: Tag; onClose: () => void 
               title={COLOR_STYLES[option].label}
               checked={color === option}
               onChange={() => setColor(option)}
-              className={`size-6 cursor-pointer appearance-none rounded-full ring-offset-2 checked:ring-2 checked:ring-neutral-900 dark:ring-offset-neutral-800 dark:checked:ring-neutral-100 ${COLOR_STYLES[option].dot}`}
+              className={`size-6 cursor-pointer appearance-none rounded-full ring-offset-2 ring-offset-surface checked:ring-2 checked:ring-ink ${COLOR_STYLES[option].dot}`}
             />
           ))}
         </div>

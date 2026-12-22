@@ -2,8 +2,9 @@ import { Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Navigate, useParams } from "react-router";
 
-import { Button } from "../../../components/Button";
 import { DeleteDialog } from "../../../components/DeleteDialog";
+import { IconButton } from "../../../components/IconButton";
+import { ViewTitle } from "../../../components/ViewTitle";
 import { removalWarning } from "../../../lib/removal";
 import { TaskList } from "../../tasks/components/TaskList";
 import { useTagStore } from "../store";
@@ -35,19 +36,20 @@ export function TagView() {
 
   return (
     <>
-      <header className="flex items-start gap-2">
-        <span className="flex h-8 items-center">
-          <TagDot color={color} />
-        </span>
-        <h1 className="mr-auto min-w-0 text-2xl font-semibold break-words">{name}</h1>
-        <Button aria-label="Editar etiqueta" onClick={() => setEditing(true)}>
-          <Pencil aria-hidden className="size-4" />
-        </Button>
-        <Button aria-label="Borrar etiqueta" onClick={() => void askToDelete()}>
-          <Trash2 aria-hidden className="size-4" />
-        </Button>
-      </header>
-      <TaskList key={id} tagId={id} />
+      <TaskList
+        key={id}
+        tagId={id}
+        heading={
+          <>
+            <span className="flex h-9 items-center">
+              <TagDot color={color} />
+            </span>
+            <ViewTitle>{name}</ViewTitle>
+            <IconButton label="Editar etiqueta" icon={Pencil} onClick={() => setEditing(true)} />
+            <IconButton label="Borrar etiqueta" icon={Trash2} onClick={() => void askToDelete()} />
+          </>
+        }
+      />
       {editing && <EditTagDialog tag={tag} onClose={() => setEditing(false)} />}
       {deleting !== null && (
         <DeleteDialog

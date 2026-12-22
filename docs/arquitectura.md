@@ -23,6 +23,7 @@ Versiones verificadas el 16/12/2026; las de los paquetes y herramientas de Rust 
 | React Router | 8.5.5 | Navegación |
 | Zod | 4.6.7 | Validación de datos en runtime |
 | `lucide-react` | 1.94.0 | Íconos |
+| `@fontsource/poppins` / `@fontsource-variable/dm-sans` | 5.3.1 / 5.3.1 | Fuentes de la guía de estilos, empaquetadas con la app (verificadas el 22/12/2026) |
 | Vitest | 5.1.2 | Tests |
 | `@testing-library/react` / `@testing-library/dom` | 16.3.3 / 10.4.2 | Tests de componentes |
 | `happy-dom` | 21.0.4 | DOM simulado para los tests |
@@ -61,7 +62,7 @@ mis-tareas/
 │   ├── main.tsx
 │   ├── App.tsx
 │   ├── router.tsx              # React Router: vistas Todas, proyecto, etiqueta y actor
-│   ├── components/             # UI reutilizable: Button, Modal, SidebarLink, NameDialog, DeleteDialog, Autocomplete, avisos de error
+│   ├── components/             # UI reutilizable: Button, IconButton, Modal, ViewTitle, SidebarSection, SidebarLink, Logo, NameDialog, DeleteDialog, Autocomplete, avisos de error y field.ts (campos)
 │   ├── layouts/
 │   │   └── MainLayout.tsx      # Sidebar + contenido
 │   ├── features/
@@ -85,7 +86,7 @@ mis-tareas/
 │   │       ├── names.ts        # Nombre y name_key que reciben los comandos
 │   │       └── window.ts       # Cierre y recarga de la ventana
 │   ├── styles/
-│   │   └── index.css           # Tailwind
+│   │   └── index.css           # Tailwind y los valores de la guía de estilos (colores de los dos temas, fuentes, foco)
 │   ├── __tests__/              # Tests de lo que no es de ninguna feature (App)
 │   └── test/
 │       ├── setup.ts            # Configuración de Vitest

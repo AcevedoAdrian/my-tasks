@@ -25,9 +25,9 @@ export function Modal({ title, onClose, children }: Props) {
         event.preventDefault();
         onClose();
       }}
-      className="m-auto w-96 max-w-[90vw] rounded-lg bg-white p-5 text-neutral-900 shadow-xl backdrop:bg-black/50 dark:bg-neutral-800 dark:text-neutral-100"
+      className="m-auto w-md max-w-[90vw] rounded-2xl bg-surface p-6 text-ink shadow-panel backdrop:bg-black/40"
     >
-      <h2 id={titleId} className="mb-4 text-lg font-semibold break-words">
+      <h2 id={titleId} className="mb-4 font-display text-lg font-semibold break-words">
         {title}
       </h2>
       {children}

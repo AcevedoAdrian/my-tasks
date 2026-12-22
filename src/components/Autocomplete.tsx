@@ -66,7 +66,7 @@ export function Autocomplete({ label, listLabel, query, onQueryChange, options, 
         aria-controls={listId}
         aria-autocomplete="list"
         aria-activedescendant={shown ? `${listId}-${highlighted}` : undefined}
-        placeholder={`${label}...`}
+        placeholder={`${label}…`}
         value={query}
         onChange={(event) => {
           onQueryChange(event.target.value);
@@ -77,7 +77,7 @@ export function Autocomplete({ label, listLabel, query, onQueryChange, options, 
         onClick={() => setOpen(true)}
         onBlur={() => setOpen(false)}
         onKeyDown={onKeyDown}
-        className="w-full bg-transparent py-1 outline-none"
+        className="focus-line w-full bg-transparent py-1 placeholder:text-muted"
       />
       {shown && (
         <ul
@@ -86,7 +86,7 @@ export function Autocomplete({ label, listLabel, query, onQueryChange, options, 
           aria-label={listLabel}
           // Keeps the focus in the field, also when the list is scrolled.
           onMouseDown={(event) => event.preventDefault()}
-          className="absolute top-full left-0 z-10 max-h-48 w-64 overflow-y-auto rounded-md border border-neutral-300 bg-white py-1 shadow-lg dark:border-neutral-600 dark:bg-neutral-800"
+          className="absolute top-full left-0 z-10 mt-1 max-h-48 w-64 overflow-y-auto rounded-lg border border-divider bg-surface py-1 shadow-panel"
         >
           {options.map((option, index) => (
             <li
@@ -97,8 +97,8 @@ export function Autocomplete({ label, listLabel, query, onQueryChange, options, 
               ref={index === highlighted ? scrollIntoView : undefined}
               onMouseEnter={() => setHighlighted(index)}
               onClick={() => choose(option)}
-              className={`flex cursor-pointer items-center gap-2 px-2 py-1 ${
-                index === highlighted ? "bg-neutral-200 dark:bg-neutral-700" : ""
+              className={`flex cursor-pointer items-center gap-2 px-2.5 py-1.5 ${
+                index === highlighted ? "bg-selected" : ""
               }`}
             >
               {option.content}

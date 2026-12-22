@@ -1,7 +1,8 @@
-import { ListTodo, Users } from "lucide-react";
+import { ListChecks, Users } from "lucide-react";
 import { Outlet } from "react-router";
 
 import { ErrorNotice } from "../components/ErrorNotice";
+import { Logo } from "../components/Logo";
 import { SidebarLink } from "../components/SidebarLink";
 import { useActorStore } from "../features/actors/store";
 import { BackupsButton } from "../features/backups/components/BackupsButton";
@@ -11,6 +12,10 @@ import { useProjectStore } from "../features/projects/store";
 import { TagNav } from "../features/tags/components/TagNav";
 import { useTagStore } from "../features/tags/store";
 import { useTaskStore } from "../features/tasks/store";
+
+function Separator() {
+  return <hr className="mx-2.5 my-3 border-separator" />;
+}
 
 export function MainLayout() {
   const projects = useProjectStore((state) => state.projects);
@@ -36,30 +41,37 @@ export function MainLayout() {
 
   return (
     <div className="flex h-screen">
-      <aside className="flex w-60 shrink-0 flex-col border-r border-neutral-300 bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-950">
-        <div className="flex-1 overflow-y-auto p-2">
-          <p className="px-2 py-2 text-lg font-semibold">Mis tareas</p>
+      <aside className="flex w-60 shrink-0 flex-col">
+        <div className="flex-1 overflow-y-auto px-3 pt-4">
+          <p className="flex items-center gap-2.5 px-2.5 pb-4 font-display text-brand font-semibold">
+            <Logo />
+            Mis tareas
+          </p>
           <SidebarLink
             to="/"
-            icon={<ListTodo aria-hidden className="size-4 shrink-0" />}
+            icon={<ListChecks aria-hidden className="shrink-0" />}
             label="Todas"
             count={pending}
           />
+          <Separator />
+          <ProjectNav />
+          <Separator />
+          <TagNav />
+          <Separator />
           <SidebarLink
             to="/actors"
             end={false}
-            icon={<Users aria-hidden className="size-4 shrink-0" />}
+            icon={<Users aria-hidden className="shrink-0" />}
             label="Actores"
             count={0}
           />
-          <ProjectNav />
-          <TagNav />
         </div>
-        <div className="border-t border-neutral-300 p-2 dark:border-neutral-700">
+        <div className="px-3 pb-3">
+          <Separator />
           <BackupsButton />
         </div>
       </aside>
-      <main className="flex-1 overflow-y-auto p-6">
+      <main className="my-4 mr-4 min-w-0 flex-1 overflow-y-auto rounded-panel bg-surface px-8 py-6 shadow-panel">
         <Outlet />
       </main>
       {notice?.failure && (

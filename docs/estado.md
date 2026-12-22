@@ -4,7 +4,7 @@
 
 ## En curso
 
-Nada en curso en esta rama. Sigue la etapa 8, tema claro y oscuro, en la rama `feat/theme`.
+Etapa 8, tema claro y oscuro, en la rama `feat/theme` (worktree `.worktrees/ui-design`). Se aplicó la guía de estilos (`guia-de-estilos.md`); falta mirar la app a mano en los dos temas, hacer el commit y llevarla a `dev`.
 
 ## Hecho
 
@@ -31,13 +31,31 @@ Nada en curso en esta rama. Sigue la etapa 8, tema claro y oscuro, en la rama `f
 - [x] Etapa 5 (código): etiquetas en la barra lateral (crear, renombrar, cambiar el color y borrar), asignación desde el bloc con autocompletado, vista por etiqueta, filtro en el proyecto y comandos en `src-tauri/src/tags.rs`. La tarea y sus etiquetas se guardan en una sola transacción. La paleta tiene 8 colores (`src/features/tags/palette.ts`). Pasan 72 tests de TypeScript y 39 de Rust. Probada a mano en la app (21/12/2026) y llevada a `dev`.
 - [x] Etapa 6 (código): línea "Actores" en la barra lateral, lista agrupada por tipo con buscador, vista por actor, asignación desde el bloc con el cuadro "Nuevo actor", renombrar y borrar tipos, y comandos en `src-tauri/src/actors.rs`. La tarea, sus etiquetas, sus actores y los tipos nuevos se guardan en una sola transacción. El autocompletado y el asignar/quitar pasaron a ser comunes a etiquetas y actores (`Autocomplete.tsx`, `assignments.rs`). Pasan 87 tests de TypeScript y 48 de Rust. Probada a mano en la app (21/12/2026) y llevada a `dev`.
 - [x] Etapa 7 (código): botón "Respaldos" al pie de la barra lateral con **Exportar copia** y **Restaurar copia** (confirmación, copia de los datos actuales y recarga de la app), botón "Restaurar un respaldo" en la pantalla de error de la base, y aviso en pantalla si falla la copia automática del día. Comandos en `src-tauri/src/backups.rs`; `Database` ahora puede reemplazar la conexión con la app abierta. Pasan 102 tests de TypeScript y 63 de Rust. Probada a mano en la app (22/12/2026) y llevada a `dev`.
+- Etapa 8 (código):
+  - **Guía de estilos:** se sumó como `guia-de-estilos.md` y se aplicó → `decisiones/011-guia-de-estilos.md`.
+  - **Colores:** los de los dos temas tienen nombre según su uso y están en `src/styles/index.css`. No quedan grises sueltos ni variantes `dark:`.
+  - **Fuentes:** Poppins y DM Sans, empaquetadas con `@fontsource`.
+  - **Íconos:** de 18 px y trazo 1,75, configurados con `LucideProvider`.
+  - **Barra lateral:**
+    - logo provisorio;
+    - Actores debajo de Etiquetas;
+    - botones redondos para crear;
+    - separadores.
+  - **Panel principal:** flotante, con "Agregar tarea" arriba a la derecha.
+  - **Lista de tareas:** control redondo para completar a la derecha, que se rellena con verde salvia y una animación de 200 ms.
+  - **Bloc:** nombres de los campos alineados a la derecha y botón "Borrar" con texto.
+  - **Componentes comunes nuevos:** `IconButton`, `ViewTitle`, `SidebarSection` y `FIELD`.
+  - **Valores agregados:** los que la guía no traía (seleccionado, hover, gris de los controles, botones en el tema oscuro) se calcularon para pasar el contraste. La tabla está en la guía.
+  - **`producto.md`:** se actualizó con la distribución nueva.
+  - **Tests:** pasan 102 de TypeScript y 63 de Rust.
 
 ## Falta
 
 Una rama por etapa, en este orden:
 
-- [ ] 8. `feat/theme`: revisión visual de tema claro y oscuro
-- [ ] 9. `build/rpm-package`: generar e instalar el `.rpm` en Fedora, lista de verificación y tag `v0.1.0`
+- [ ] 8. `feat/theme`: guía de estilos aplicada y revisión visual de tema claro y oscuro
+- [ ] 9. `feat/progress`: progreso general al pie de la barra lateral (`guia-de-estilos.md`, sección 11), con su entrada en `producto.md` y sus tests
+- [ ] 10. `build/rpm-package`: generar e instalar el `.rpm` en Fedora, lista de verificación y tag `v0.1.0`
 
 El manejo de errores se hace en cada etapa.
 
@@ -47,5 +65,6 @@ El manejo de errores se hace en cada etapa.
 
 ## A definir cuando lleguemos
 
-- El estado de carga inicial, el comportamiento al achicar la ventana y el contraste de las etiquetas en ambos temas. Etapas de interfaz.
-- La lista de verificación a mano de la app instalada. Etapa 9.
+- El estado de carga inicial y el comportamiento al achicar la ventana (hoy el mínimo es 720×480). Etapa 8, al mirar la app.
+- Los pendientes de la guía de estilos: logo definitivo e ícono de la app, colores propios de las etiquetas y validación del tema oscuro (sección 19 de la guía).
+- La lista de verificación a mano de la app instalada. Etapa 10.

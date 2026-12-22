@@ -1,4 +1,4 @@
-import { Users, X } from "lucide-react";
+import { X } from "lucide-react";
 import { type Ref, useState } from "react";
 
 import { Autocomplete } from "../../../components/Autocomplete";
@@ -44,22 +44,22 @@ export function ActorPicker({ value, onChange, onCreate, ref }: Props) {
 
   return (
     <div className="flex w-full flex-wrap items-center gap-1">
-      <Users aria-hidden className="size-4 shrink-0" />
       {value.map((assignment) => {
         const label = describeActor(assignment, actors, types);
         if (!label) return null;
         return (
           <span
             key={assignmentKey(assignment, types)}
-            className="inline-flex max-w-full items-center gap-1 rounded-md border border-neutral-300 px-2 py-0.5 text-xs font-medium dark:border-neutral-600"
+            className="inline-flex max-w-full items-center gap-1 rounded-full bg-selected px-2 py-0.5 text-xs font-medium"
           >
             <span className="break-all">{label}</span>
             <button
               type="button"
               aria-label={`Quitar actor ${label}`}
               onClick={() => onChange(value.filter((other) => other !== assignment))}
+              className="rounded-full"
             >
-              <X aria-hidden className="size-3" />
+              <X aria-hidden size={12} />
             </button>
           </span>
         );

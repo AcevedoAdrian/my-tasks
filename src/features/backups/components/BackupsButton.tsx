@@ -1,4 +1,4 @@
-import { Archive } from "lucide-react";
+import { HardDrive } from "lucide-react";
 
 import { useBackupStore } from "../store";
 
@@ -9,9 +9,9 @@ export function BackupsButton() {
     <button
       type="button"
       onClick={show}
-      className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm text-neutral-600 hover:bg-neutral-200 dark:text-neutral-400 dark:hover:bg-neutral-800"
+      className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-sm font-medium transition-colors duration-150 hover:bg-hover"
     >
-      <Archive aria-hidden className="size-4 shrink-0" />
+      <HardDrive aria-hidden className="shrink-0 text-muted" />
       Respaldos
     </button>
   );
