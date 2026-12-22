@@ -4,7 +4,7 @@
 
 ## En curso
 
-`feat/loading-and-narrow-window`: el estado de carga y el comportamiento al achicar la ventana, que había que resolver antes del paquete. El código y los tests están listos; falta probarlo a mano en la app y llevarlo a `dev`. Después sigue la etapa 10, `build/rpm-package`.
+Ninguna etapa en curso. La próxima es la 10, `build/rpm-package`.
 
 ## Hecho
 
@@ -73,12 +73,12 @@
   - **Ventana angosta:** se mantiene el mínimo de 720×480 y la barra lateral de 240 px. Con el panel por debajo de 576 px, "Agregar tarea" queda como un botón redondo con "+" (consulta de contenedor de Tailwind en el encabezado). La lista de sugerencias ya no es más ancha que su campo.
   - **Roadmap:** se sumó como idea la barra lateral contraíble y de ancho ajustable.
   - **Tests:** pasan 116 de TypeScript (5 nuevos: el skeleton al abrir, que no vuelve al cambiar de vista, el nombre del botón "+" y el color con que se pide mostrar la ventana, con y sin fondo en la página) y 63 de Rust. Que no haya destello, el "+" y la lista de sugerencias se verifican a mano, porque los tests no dibujan la pantalla.
+  - Probada a mano en la app (22/12/2026) y llevada a `dev`.
 
 ## Falta
 
 Una rama por etapa, en este orden:
 
-- [ ] Probar a mano la carga y la ventana angosta, y llevar `feat/loading-and-narrow-window` a `dev`
 - [ ] 10. `build/rpm-package`: generar e instalar el `.rpm` en Fedora, lista de verificación (que incluya la ventana en 720×480 en los dos temas y la apertura sin destello) y tag `v0.1.0`
 
 El manejo de errores se hace en cada etapa.
