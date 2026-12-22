@@ -15,7 +15,7 @@ export const projectRepository: ProjectRepository = {
   async create(name) {
     const project = { id: crypto.randomUUID(), ...named(name) };
     await command("create_project", nothing, project);
-    return { id: project.id, name: project.name, pendingCount: 0 };
+    return { id: project.id, name: project.name, pendingCount: 0, completedCount: 0 };
   },
 
   async rename(id, name) {

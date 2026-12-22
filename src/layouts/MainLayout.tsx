@@ -11,6 +11,8 @@ import { ProjectNav } from "../features/projects/components/ProjectNav";
 import { useProjectStore } from "../features/projects/store";
 import { TagNav } from "../features/tags/components/TagNav";
 import { useTagStore } from "../features/tags/store";
+import { OverallProgress } from "../features/tasks/components/OverallProgress";
+import { progress } from "../features/tasks/progress";
 import { useTaskStore } from "../features/tasks/store";
 
 function Separator() {
@@ -38,6 +40,8 @@ export function MainLayout() {
     { failure: backupFailure, dismiss: dismissBackupFailure },
   ].filter(({ failure }) => failure !== null);
   const pending = projects.reduce((total, project) => total + project.pendingCount, 0);
+  const completed = projects.reduce((total, project) => total + project.completedCount, 0);
+  const overall = progress(pending, completed);
 
   return (
     <div className="flex h-screen">
@@ -67,6 +71,12 @@ export function MainLayout() {
           />
         </div>
         <div className="px-3 pb-3">
+          {overall && (
+            <>
+              <Separator />
+              <OverallProgress progress={overall} />
+            </>
+          )}
           <Separator />
           <BackupsButton />
         </div>

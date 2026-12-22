@@ -39,22 +39,23 @@ async fn project_of(pool: &SqlitePool, task: &'static str) -> String {
         .unwrap()
 }
 
-async fn pending_count(pool: &SqlitePool, project: &str) -> Option<i64> {
+/// The pending and completed tasks that the list shows for the project, if it is listed.
+async fn listed_counts(pool: &SqlitePool, project: &str) -> Option<(i64, i64)> {
     list(pool)
         .await
         .unwrap()
         .into_iter()
         .find(|candidate| candidate.id == project)
-        .map(|found| found.pending_count)
+        .map(|found| (found.pending_count, found.completed_count))
 }
 
 #[test]
-fn lists_projects_with_their_pending_tasks() {
+fn lists_projects_with_their_pending_and_completed_tasks() {
     block_on(async {
         let pool = project_with_tasks().await;
 
-        assert_eq!(pending_count(&pool, "web").await, Some(1));
-        assert_eq!(pending_count(&pool, DEFAULT_PROJECT_ID).await, Some(0));
+        assert_eq!(listed_counts(&pool, "web").await, Some((1, 1)));
+        assert_eq!(listed_counts(&pool, DEFAULT_PROJECT_ID).await, Some((0, 0)));
     });
 }
 
@@ -128,7 +129,8 @@ fn moves_the_tasks_to_the_default_project() {
         assert_eq!(project_of(&pool, "pending").await, DEFAULT_PROJECT_ID);
         assert_eq!(project_of(&pool, "completed").await, DEFAULT_PROJECT_ID);
         assert_eq!(project_of(&pool, "deleted").await, "web");
-        assert_eq!(pending_count(&pool, "web").await, None);
+        assert_eq!(listed_counts(&pool, "web").await, None);
+        assert_eq!(listed_counts(&pool, DEFAULT_PROJECT_ID).await, Some((1, 1)));
     });
 }
 

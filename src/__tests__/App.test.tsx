@@ -15,9 +15,9 @@ let responses: Record<string, () => unknown>;
 
 beforeEach(() => {
   projects = [
-    { id: WEB_ID, name: "Web Institucional", pendingCount: 3 },
-    { id: DEFAULT_PROJECT_ID, name: "Sin proyecto", pendingCount: 2 },
-    { id: MAIL_ID, name: "Correo", pendingCount: 0 },
+    { id: WEB_ID, name: "Web Institucional", pendingCount: 3, completedCount: 0 },
+    { id: DEFAULT_PROJECT_ID, name: "Sin proyecto", pendingCount: 2, completedCount: 0 },
+    { id: MAIL_ID, name: "Correo", pendingCount: 0, completedCount: 0 },
   ];
   calls = [];
   responses = {

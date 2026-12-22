@@ -14,6 +14,8 @@ pub struct Project {
     id: String,
     name: String,
     pending_count: i64,
+    /// Together with the pending ones, the overall progress.
+    completed_count: i64,
 }
 
 #[derive(Debug, PartialEq, Serialize, sqlx::FromRow)]
@@ -74,10 +76,11 @@ pub async fn delete_project(
 
 async fn list(pool: &SqlitePool) -> Result<Vec<Project>, CommandError> {
     let projects = sqlx::query_as(
-        "SELECT projects.id, projects.name, count(tasks.id) AS pending_count
+        "SELECT projects.id, projects.name,
+                count(tasks.id) FILTER (WHERE tasks.completed_at IS NULL) AS pending_count,
+                count(tasks.id) FILTER (WHERE tasks.completed_at IS NOT NULL) AS completed_count
          FROM projects
-         LEFT JOIN tasks ON tasks.project_id = projects.id
-             AND tasks.completed_at IS NULL AND tasks.deleted_at IS NULL
+         LEFT JOIN tasks ON tasks.project_id = projects.id AND tasks.deleted_at IS NULL
          WHERE projects.deleted_at IS NULL
          GROUP BY projects.id",
     )

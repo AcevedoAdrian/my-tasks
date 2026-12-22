@@ -60,9 +60,9 @@ type Args = z.infer<typeof argsSchema>;
 
 /** An in-memory stand-in for the Rust commands. */
 export function fakeBackend() {
-  const projects: Project[] = [
-    { id: DEFAULT_PROJECT_ID, name: "Sin proyecto", pendingCount: 0 },
-    { id: WEB_ID, name: "Web", pendingCount: 0 },
+  const projects: Pick<Project, "id" | "name">[] = [
+    { id: DEFAULT_PROJECT_ID, name: "Sin proyecto" },
+    { id: WEB_ID, name: "Web" },
   ];
   const tasks: StoredTask[] = [];
   const tags: Omit<Tag, "pendingCount">[] = [];
@@ -147,11 +147,14 @@ export function fakeBackend() {
 
   const commands: Record<string, (args: Args) => unknown> = {
     list_projects: () =>
-      projects.map((project) => ({
-        ...project,
-        pendingCount: active().filter((task) => task.projectId === project.id && !task.completedAt)
-          .length,
-      })),
+      projects.map((project) => {
+        const own = active().filter((task) => task.projectId === project.id);
+        return {
+          ...project,
+          pendingCount: own.filter((task) => !task.completedAt).length,
+          completedCount: own.filter((task) => task.completedAt).length,
+        };
+      }),
     list_tasks: ({ view, completed }) =>
       active()
         .filter((task) => view?.kind !== "project" || task.projectId === view.projectId)

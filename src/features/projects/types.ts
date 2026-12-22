@@ -7,6 +7,7 @@ export const projectSchema = z.object({
   id: z.uuid(),
   name: z.string().min(1),
   pendingCount: z.int().nonnegative(),
+  completedCount: z.int().nonnegative(),
 });
 
 export type Project = z.infer<typeof projectSchema>;
