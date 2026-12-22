@@ -16,6 +16,8 @@ import { RecentItem, TaskItem } from "./TaskItem";
 
 type Row = { task: Task; recent?: Recent };
 
+const LIST = "divide-y divide-divider";
+
 const newestFirst = (a: Row, b: Row) =>
   b.task.createdAt.localeCompare(a.task.createdAt) || a.task.id.localeCompare(b.task.id);
 
@@ -127,15 +129,15 @@ export function TaskList({ heading, projectId, tagId, actorId }: Props) {
         </Button>
       </header>
       {ready && (
-        <section className="mt-4">
+        <section className="mt-8">
           {filterTags.length > 0 && (
             <TagFilter tags={filterTags} selected={filter} onSelect={setChosenFilter} />
           )}
           {form?.id === null && (
             <TaskEditor form={form} onCreated={() => addButton.current?.focus()} />
           )}
-          {loaded && rows.length === 0 && <p className="mt-4 text-muted">{emptyMessage()}</p>}
-          <ul aria-label="Pendientes" className="divide-y divide-divider">
+          {loaded && rows.length === 0 && <p className="text-muted">{emptyMessage()}</p>}
+          <ul aria-label="Pendientes" className={LIST}>
             {rows.map(({ task, recent: entry }) => (
               <li key={task.id}>
                 {entry ? (
@@ -147,18 +149,19 @@ export function TaskList({ heading, projectId, tagId, actorId }: Props) {
             ))}
           </ul>
           {done.length > 0 && (
-            <>
+            // The line closes the pending tasks.
+            <div className="border-t border-divider pt-4">
               <button
                 type="button"
                 aria-expanded={showCompleted}
                 onClick={() => setShowCompleted(!showCompleted)}
-                className="mt-6 flex items-center gap-1 rounded-sm text-sm font-medium text-muted transition-colors duration-150 hover:text-ink"
+                className="flex items-center gap-1 rounded-sm text-sm font-medium text-muted transition-colors duration-150 hover:text-ink"
               >
                 <Chevron aria-hidden size={16} />
                 {showCompleted ? "Ocultar" : "Mostrar"} completadas ({done.length})
               </button>
               {showCompleted && (
-                <ul aria-label="Completadas" className="divide-y divide-divider">
+                <ul aria-label="Completadas" className={`mt-2 ${LIST}`}>
                   {done
                     .filter((task) => !recent[task.id])
                     .map((task) => (
@@ -166,7 +169,7 @@ export function TaskList({ heading, projectId, tagId, actorId }: Props) {
                     ))}
                 </ul>
               )}
-            </>
+            </div>
           )}
         </section>
       )}

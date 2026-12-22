@@ -11,7 +11,9 @@ export function UnsavedChangesDialog() {
     <Modal title="Tenés cambios sin guardar" onClose={keepEditing}>
       <div className="flex flex-wrap justify-end gap-2">
         <Button onClick={keepEditing}>Seguir editando</Button>
-        <Button onClick={discard}>Descartar</Button>
+        <Button variant="danger" onClick={discard}>
+          Descartar
+        </Button>
         <Button variant="primary" onClick={() => void save()}>
           Guardar
         </Button>

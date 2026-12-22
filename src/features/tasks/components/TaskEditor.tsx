@@ -3,6 +3,7 @@ import { type FormEvent, type KeyboardEvent, useEffect, useId, useRef, useState 
 import { Button } from "../../../components/Button";
 import { FIELD } from "../../../components/field";
 import { Modal } from "../../../components/Modal";
+import { Select } from "../../../components/Select";
 import { ActorPicker } from "../../actors/components/ActorPicker";
 import { NewActorDialog } from "../../actors/components/NewActorDialog";
 import { useProjectStore } from "../../projects/store";
@@ -22,8 +23,11 @@ interface Props {
   onCreated?: () => void;
 }
 
-/** The names of the fields, aligned to the right next to their controls. */
-const LABEL = "justify-self-end text-muted";
+/** The names of the fields, in a column of their own aligned to the left. */
+const LABEL = "text-muted";
+/** The number and the year of the A/S have the same width, and the project selector at least that. */
+const FIELD_WIDTH = "w-28";
+const MIN_FIELD_WIDTH = "min-w-28";
 
 function ErrorText({ children }: { children?: string }) {
   if (!children) return null;
@@ -127,18 +131,18 @@ export function TaskEditor({ form, task, onCreated }: Props) {
           <label htmlFor={projectField} className={LABEL}>
             Proyecto
           </label>
-          <select
+          <Select
             id={projectField}
             value={form.projectId}
             onChange={(event) => change({ projectId: event.target.value })}
-            className={`${FIELD} min-w-0 justify-self-start`}
+            boxClassName={`${MIN_FIELD_WIDTH} max-w-full justify-self-start`}
           >
             {projects.map((project) => (
               <option key={project.id} value={project.id}>
                 {project.name}
               </option>
             ))}
-          </select>
+          </Select>
           <span className={LABEL}>Actores</span>
           <ActorPicker
             ref={actorField}
@@ -156,7 +160,7 @@ export function TaskEditor({ form, task, onCreated }: Props) {
               value={form.actionNumber}
               onChange={(event) => change({ actionNumber: event.target.value })}
               aria-invalid={errors.actionNumber !== undefined}
-              className={`${FIELD} w-32`}
+              className={`${FIELD} ${FIELD_WIDTH}`}
             />
             /
             <input
@@ -165,7 +169,7 @@ export function TaskEditor({ form, task, onCreated }: Props) {
               value={form.actionYear}
               onChange={(event) => change({ actionYear: event.target.value })}
               aria-invalid={errors.actionYear !== undefined}
-              className={`${FIELD} w-20`}
+              className={`${FIELD} ${FIELD_WIDTH}`}
             />
           </div>
           {(errors.actionNumber ?? errors.actionYear) && (

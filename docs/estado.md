@@ -47,6 +47,13 @@ Etapa 8, tema claro y oscuro, en la rama `feat/theme` (worktree `.worktrees/ui-d
   - **Componentes comunes nuevos:** `IconButton`, `ViewTitle`, `SidebarSection` y `FIELD`.
   - **Valores agregados:** los que la guía no traía (seleccionado, hover, gris de los controles, botones en el tema oscuro) se calcularon para pasar el contraste. La tabla está en la guía.
   - **`producto.md`:** se actualizó con la distribución nueva.
+  - **Ajustes después de mirarla en la app:**
+    - títulos de las tareas más grandes y en seminegrita;
+    - una línea antes de "Mostrar completadas";
+    - más espacio bajo el título de la vista;
+    - "Descartar" en rojo pastel para distinguirlo de "Seguir editando";
+    - en el bloc, campos del mismo alto, selector de proyecto propio y nombres de los campos a la izquierda.
+  - **Test inestable corregido:** el de borrar una etiqueta fallaba a veces porque leía la lista antes de que cargara.
   - **Tests:** pasan 102 de TypeScript y 63 de Rust.
 
 ## Falta

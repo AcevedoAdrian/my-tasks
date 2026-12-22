@@ -314,10 +314,10 @@ Para **entrar a una tarea** se hace click sobre ella: se abre ese mismo bloc, ah
 │ Avisar a administración antes del 20.        │  ← descripción (opcional)
 │                                              │
 │ ──────────────────────────────────────────── │
-│  Proyecto  [ Desarrollo ▾ ]                  │  ← proyecto
-│   Actores  [Dirección · BB ✕] Agregar actor… │  ← actores (opcional)
+│ Proyecto   [ Desarrollo ▾ ]                  │  ← proyecto
+│ Actores    [Dirección · BB ✕] Agregar actor… │  ← actores (opcional)
 │ Etiquetas  [Web ✕] Agregar etiqueta…         │  ← etiquetas (opcional)
-│       A/S  [ 1234 ] / [ 2026 ]               │  ← actuación simple (opcional)
+│ A/S        [ 1234 ] / [ 2026 ]               │  ← actuación simple (opcional)
 │ ──────────────────────────────────────────── │
 │ [Borrar]                [Cancelar] [Guardar] │
 └──────────────────────────────────────────────┘

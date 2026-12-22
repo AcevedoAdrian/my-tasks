@@ -33,7 +33,7 @@ export function TaskItem({ task, projectName, tags, onToggle, onOpen }: Props) {
           className="block w-full rounded-sm text-left"
         >
           <span
-            className={`block font-medium break-words ${completed ? "text-muted line-through" : ""}`}
+            className={`block text-task font-semibold break-words ${completed ? "text-muted line-through" : ""}`}
           >
             {task.title}
           </span>
@@ -73,7 +73,7 @@ export function TaskItem({ task, projectName, tags, onToggle, onOpen }: Props) {
 export function RecentItem({ task, action, onUndo }: Recent & { onUndo: () => void }) {
   return (
     <div role="status" className="flex items-center gap-3 py-3">
-      <span className="min-w-0 flex-1 font-medium break-words text-muted">
+      <span className="min-w-0 flex-1 text-task font-semibold break-words text-muted">
         {action === "completed" ? <s>{task.title}</s> : `Tarea borrada: ${task.title}`}
       </span>
       <Button onClick={onUndo}>Deshacer</Button>

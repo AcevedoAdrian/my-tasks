@@ -162,7 +162,7 @@ Las dos fuentes van empaquetadas con la app (paquetes `@fontsource`), porque la 
 | Título de vista | Poppins | 26 px | 600 |
 | Encabezado lateral | Poppins | 12 px | 600 |
 | Menú lateral | DM Sans | 14 px | 500 |
-| Título de tarea | DM Sans | 16 px | 500 |
+| Título de tarea | DM Sans | 17 px | 600 |
 | Descripción | DM Sans | 14 px | 400 |
 | Proyecto de la tarea | DM Sans | 13 px | 400 |
 | Etiquetas | DM Sans | 12 px | 500 |
@@ -370,6 +370,7 @@ En las vistas de proyecto, etiqueta y actor, los botones de editar (✎) y borra
 - Alineado a la izquierda.
 - Poppins, 26 px, seminegrita.
 - Color del texto principal.
+- Separado de la lista por 32 px, para que no quede pegado a la primera tarea.
 
 ### 8.3. Botón Agregar tarea
 
@@ -388,6 +389,7 @@ La app abre en la vista Todas, que reúne las tareas de todos los proyectos con 
 
 Una lista compacta sobre una superficie común:
 - Divisores horizontales finos entre tareas.
+- Una línea al final de las pendientes las separa de "Mostrar completadas".
 - Alto según el contenido.
 - Información alineada a la izquierda.
 - Control para completar alineado a la derecha.
@@ -581,8 +583,9 @@ Las tareas se crean y se editan en un bloc dentro de la lista, que tiene que sen
 | Título | Destacado, en seminegrita |
 | Descripción | Área de escritura sin recuadro |
 | Separadores | Líneas horizontales suaves |
-| Nombres de los campos | Alineados a la derecha |
-| Controles | Alineados en una misma columna |
+| Nombres de los campos | En su propia columna, alineados a la izquierda |
+| Controles | En una misma columna y del mismo alto (32 px). El número y el año de la A/S tienen el mismo ancho, y el selector de proyecto es por lo menos así de ancho |
+| Selector de proyecto | Con el aspecto de los demás campos y una flecha propia, no el nativo del sistema |
 
 ### 13.3. Distribución
 
@@ -596,13 +599,13 @@ Las tareas se crean y se editan en un bloc dentro de la lista, que tiene que sen
 │                                                      │
 │  ──────────────────────────────────────────────────  │
 │                                                      │
-│     Proyecto   [ Desarrollo                      ▾ ] │
+│  Proyecto    [ Desarrollo  ▾ ]                       │
 │                                                      │
-│      Actores   [ Sistemas × ] Agregar actor…         │
+│  Actores     [ Sistemas × ] Agregar actor…           │
 │                                                      │
-│    Etiquetas   [ Web × ] Agregar etiqueta…           │
+│  Etiquetas   [ Web × ] Agregar etiqueta…             │
 │                                                      │
-│          A/S   [ 1234       ] / [ 2026 ]             │
+│  A/S         [ 1234       ] / [ 2026       ]         │
 │                                                      │
 │  ──────────────────────────────────────────────────  │
 │                                                      │
@@ -651,8 +654,8 @@ Textos de ayuda: "Agregar actor…" y "Agregar etiqueta…".
 | Tipo | Para qué | Claro: fondo y texto | Oscuro: fondo y texto |
 |---|---|---|---|
 | Principal | Agregar tarea, Guardar, Crear, Reintentar | `#61593D` y `#FFFFFF` | `#BCAF83` y `#211F1B` |
-| Secundario | Cancelar, Cerrar, Descartar, Seguir editando, Deshacer | `#E4EBF0` y `#425B70` | `#323D47` y `#C9D7E3` |
-| Destructivo | Borrar, Restaurar | `#FCE8E6` y `#A33D32` | `#4A2724` y `#F3B8B0` |
+| Secundario | Cancelar, Cerrar, Seguir editando, Deshacer | `#E4EBF0` y `#425B70` | `#323D47` y `#C9D7E3` |
+| Destructivo | Borrar, Restaurar, Descartar | `#FCE8E6` y `#A33D32` | `#4A2724` y `#F3B8B0` |
 | Solo ícono | Editar, borrar y desplegar en las vistas y las filas | Sin fondo; oliva suave con el mouse encima | Igual |
 
 Las variantes del tema oscuro se definieron al aplicar la guía y falta validarlas a la vista.
@@ -816,8 +819,7 @@ Cada cambio visual se prueba en la app de escritorio (WebKitGTK):
 - [x] Control para completar a la derecha, con verde salvia al completar.
 - [x] Etiquetas con fondo pastel.
 - [x] Agregar tarea arriba a la derecha.
-- [x] Bloc con todos los campos visibles y sus nombres alineados a la derecha.
-- [x] Colores de Guardar, Cancelar y Borrar, y Borrar sin ícono.
+- [x] Bloc con todos los campos visibles, del mismo alto, y sus nombres alineados a la izquierda.- [x] Colores de Guardar, Cancelar y Borrar, y Borrar sin ícono.
 
 ### Pendiente
 
@@ -870,6 +872,7 @@ Reglas:
 | Nombre de la app | `font-display text-brand font-semibold` |
 | Título de vista | `ViewTitle` (`font-display text-title font-semibold`) |
 | Encabezado lateral | `font-display text-xs font-semibold tracking-wider uppercase` |
+| Título de tarea | `text-task font-semibold` |
 | Proyecto de la tarea | `text-meta` |
 | Contadores | `text-meta font-medium` |
 
@@ -884,7 +887,8 @@ Reglas:
 | `SidebarLink` | Elemento de la barra lateral, con su estado seleccionado y su contador |
 | `Modal` | Cuadros de diálogo |
 | `ErrorNotice` | Aviso de error al pie |
-| `FIELD` (`components/field.ts`) | Aspecto de los campos de texto y selectores con recuadro |
+| `FIELD` (`components/field.ts`) | Aspecto y alto de los campos de texto y selectores con recuadro |
+| `Select` | Selector con el aspecto de los campos y su propia flecha |
 | `CompleteToggle`, `CompletedMark` | Control para completar y su relleno animado al completar |
 | `TagChip`, `TagDot` | Etiqueta con fondo pastel y punto de color |
 | `Logo` | Logo provisorio |
