@@ -143,7 +143,8 @@ describe("tag view", () => {
 
     expect(await screen.findByRole("heading", { name: "Todas las tareas" })).toBeDefined();
     expect(within(sidebar()).queryByRole("link")).toBeNull();
-    expect(screen.getByText("Una")).toBeDefined();
+    // The title is there before the list of the view has loaded.
+    expect(await screen.findByText("Una")).toBeDefined();
   });
 
   it("changes the name and the color", async () => {
