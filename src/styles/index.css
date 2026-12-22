@@ -34,6 +34,7 @@
   --color-control: #8e8478;
   --color-hover: rgb(97 89 61 / 0.05);
   --color-selected: rgb(97 89 61 / 0.1);
+  --color-skeleton: rgb(97 89 61 / 0.14);
   --color-primary: #61593d;
   --color-primary-hover: #4f4831;
   --color-on-primary: #ffffff;
@@ -77,6 +78,7 @@
     --color-control: #857c71;
     --color-hover: rgb(188 175 131 / 0.08);
     --color-selected: rgb(188 175 131 / 0.16);
+    --color-skeleton: rgb(188 175 131 / 0.14);
     --color-primary: #bcaf83;
     --color-primary-hover: #cec29a;
     --color-on-primary: #211f1b;

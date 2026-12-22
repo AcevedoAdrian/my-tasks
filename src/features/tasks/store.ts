@@ -21,6 +21,11 @@ export interface TaskState {
   pending: Task[];
   completed: Task[];
   loaded: boolean;
+  /**
+   * Whether any tasks were read since the app opened. Until then the list shows a skeleton;
+   * afterwards a view loads too fast for one, and it would only flicker.
+   */
+  everLoaded: boolean;
   recent: Record<string, Recent>;
   failure: Failure | null;
   show: (view: TaskView) => Promise<void>;
@@ -82,6 +87,7 @@ export function createTaskStore(repository: TaskRepository, onChange: () => Prom
       pending: [],
       completed: [],
       loaded: false,
+      everLoaded: false,
       recent: {},
       failure: null,
 
@@ -99,7 +105,7 @@ export function createTaskStore(repository: TaskRepository, onChange: () => Prom
             repository.listCompleted(view),
           ]);
           // Another view may have been opened while reading.
-          if (get().view === view) set({ pending, completed, loaded: true });
+          if (get().view === view) set({ pending, completed, loaded: true, everLoaded: true });
         } catch (error) {
           fail("No se pudieron leer las tareas.", error, () => void get().load());
         }

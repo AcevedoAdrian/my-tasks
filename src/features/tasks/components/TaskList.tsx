@@ -13,6 +13,7 @@ import type { Task } from "../types";
 import { TagFilter } from "./TagFilter";
 import { TaskEditor } from "./TaskEditor";
 import { RecentItem, TaskItem } from "./TaskItem";
+import { TaskListSkeleton } from "./TaskListSkeleton";
 
 type Row = { task: Task; recent?: Recent };
 
@@ -41,7 +42,7 @@ function viewOf({ projectId, tagId, actorId }: Filters): TaskView {
 }
 
 export function TaskList({ heading, projectId, tagId, actorId }: Props) {
-  const { view, pending, completed, loaded, recent } = useTaskStore();
+  const { view, pending, completed, loaded, everLoaded, recent } = useTaskStore();
   const show = useTaskStore((state) => state.show);
   const complete = useTaskStore((state) => state.complete);
   const reopen = useTaskStore((state) => state.reopen);
@@ -121,14 +122,22 @@ export function TaskList({ heading, projectId, tagId, actorId }: Props) {
 
   return (
     <>
-      <header className="flex items-start gap-2">
+      {/* A container, so that a narrow panel leaves only the "+" and the title has room. */}
+      <header className="@container flex items-start gap-2">
         {heading}
-        <Button ref={addButton} variant="primary" onClick={addTask}>
-          <Plus aria-hidden className="-ml-1" />
-          Agregar tarea
+        <Button
+          ref={addButton}
+          variant="primary"
+          onClick={addTask}
+          title="Agregar tarea"
+          className="@max-xl:w-9 @max-xl:rounded-full @max-xl:px-0"
+        >
+          <Plus aria-hidden className="-ml-1 @max-xl:ml-0" />
+          <span className="@max-xl:sr-only">Agregar tarea</span>
         </Button>
       </header>
-      {ready && (
+      {!everLoaded && <TaskListSkeleton />}
+      {ready && everLoaded && (
         <section className="mt-8">
           {filterTags.length > 0 && (
             <TagFilter tags={filterTags} selected={filter} onSelect={setChosenFilter} />

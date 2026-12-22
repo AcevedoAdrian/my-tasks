@@ -8,11 +8,17 @@ const VARIANTS = {
 
 type Props = ComponentProps<"button"> & { variant?: keyof typeof VARIANTS };
 
-export function Button({ variant = "secondary", type = "button", ...props }: Props) {
+/** `className` adds to its look, for example to change it at some widths. */
+export function Button({
+  variant = "secondary",
+  type = "button",
+  className = "",
+  ...props
+}: Props) {
   return (
     <button
       type={type}
-      className={`inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg px-4 text-sm font-semibold transition-colors duration-150 disabled:opacity-50 ${VARIANTS[variant]}`}
+      className={`inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg px-4 text-sm font-semibold transition-colors duration-150 disabled:opacity-50 ${VARIANTS[variant]} ${className}`}
       {...props}
     />
   );

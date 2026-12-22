@@ -86,7 +86,8 @@ export function Autocomplete({ label, listLabel, query, onQueryChange, options, 
           aria-label={listLabel}
           // Keeps the focus in the field, also when the list is scrolled.
           onMouseDown={(event) => event.preventDefault()}
-          className="absolute top-full left-0 z-10 mt-1 max-h-48 w-64 overflow-y-auto rounded-lg border border-divider bg-surface py-1 shadow-panel"
+          // No wider than the field, so that it never goes past the edge of a narrow panel.
+          className="absolute top-full left-0 z-10 mt-1 max-h-48 w-64 max-w-full overflow-y-auto rounded-lg border border-divider bg-surface py-1 shadow-panel"
         >
           {options.map((option, index) => (
             <li

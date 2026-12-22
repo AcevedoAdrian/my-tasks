@@ -5,6 +5,8 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { App } from "../App";
 import { useProjectStore } from "../features/projects/store";
 import { DEFAULT_PROJECT_ID, type Project } from "../features/projects/types";
+import { useTagStore } from "../features/tags/store";
+import { useTaskStore } from "../features/tasks/store";
 
 const WEB_ID = "7b1e3f2a-9c4d-4e8a-b1f6-2d5a8c9e0f13";
 const MAIL_ID = "3c2b1a09-8f7e-4d6c-9b5a-4e3f2d1c0b9a";
@@ -35,7 +37,20 @@ beforeEach(() => {
 afterEach(() => {
   clearMocks();
   useProjectStore.setState(useProjectStore.getInitialState(), true);
+  useTagStore.setState(useTagStore.getInitialState(), true);
+  useTaskStore.setState(useTaskStore.getInitialState(), true);
 });
+
+/** Makes the command answer only when the returned function is called. */
+function holdBack(command: string) {
+  const answer = responses[command] ?? (() => null);
+  const { promise: released, resolve: release } = Promise.withResolvers<void>();
+  responses[command] = async () => {
+    await released;
+    return answer();
+  };
+  return release;
+}
 
 const projectLinks = () =>
   within(screen.getByRole("navigation", { name: "Proyectos" }))
@@ -63,6 +78,41 @@ describe("sidebar", () => {
 
     expect(screen.getByRole("heading", { name: "Todas las tareas" })).toBeDefined();
     expect(await screen.findByRole("link", { name: /Todas\s*5/ })).toBeDefined();
+  });
+});
+
+describe("opening the app", () => {
+  it("shows the shape of the lists until their data arrive", async () => {
+    const releases = ["list_projects", "list_tags", "list_tasks"].map(holdBack);
+
+    render(<App />);
+
+    expect(await screen.findByText("Cargando proyectos…")).toBeDefined();
+    expect(screen.getByText("Cargando etiquetas…")).toBeDefined();
+    expect(screen.getByText("Cargando tareas…")).toBeDefined();
+    expect(screen.queryByText("Sin tareas")).toBeNull();
+
+    for (const release of releases) release();
+
+    expect(await screen.findByText("Sin tareas")).toBeDefined();
+    expect(screen.queryByRole("status")).toBeNull();
+    expect(projectLinks()).toEqual(["Sin proyecto2", "Correo", "Web Institucional3"]);
+  });
+
+  it("does not show the shape again when changing views", async () => {
+    await openProject(/Correo/);
+    await screen.findByText("Sin tareas");
+    holdBack("list_tasks");
+    fireEvent.click(screen.getByRole("link", { name: /Sin proyecto/ }));
+
+    expect(await screen.findByRole("heading", { name: "Sin proyecto" })).toBeDefined();
+    expect(screen.queryByText("Cargando tareas…")).toBeNull();
+  });
+
+  it("names the button to add a task, also when it only shows the +", () => {
+    render(<App />);
+
+    expect(screen.getByRole("button", { name: "Agregar tarea" }).title).toBe("Agregar tarea");
   });
 });
 
