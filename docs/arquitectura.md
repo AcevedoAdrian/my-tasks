@@ -48,6 +48,7 @@ A futuro:  Componente → Store (Zustand) → Repository → API → Base de dat
 - Todo el SQL está en Rust. Ver `decisiones/002-sqlite-sin-orm.md`.
 - Una interfaz de repository chica por funcionalidad. Las operaciones que tocan varias tablas son una sola función (`saveTask`, `deleteProject`) y una sola transacción.
 - Las tareas viven en un solo store, sin copias en otros. Después de cada cambio se vuelven a leer la lista visible y los contadores.
+- El progreso general sale de los contadores de los proyectos: `list_projects` devuelve las pendientes y las completadas de cada uno, y la barra lateral las suma (`features/tasks/progress.ts`). Así se actualiza junto con los demás contadores, sin un comando ni un store propios.
 - Los tipos de actor son parte de la funcionalidad `actors`: comparten su repository y su store.
 - El filtro por etiqueta de un proyecto se aplica en la pantalla, sobre las tareas ya leídas.
 - El bloc abierto tiene su propio store (`features/tasks/editorStore.ts`), porque lo consultan la lista, los clicks fuera del bloc y el cierre de la app.
@@ -71,7 +72,7 @@ mis-tareas/
 │   │   │   ├── store.ts        # Zustand
 │   │   │   ├── types.ts        # Schemas de Zod y tipos
 │   │   │   └── __tests__/
-│   │   ├── tasks/              # Misma forma
+│   │   ├── tasks/              # Misma forma, más el bloc (editorStore.ts, form.ts) y el progreso general (progress.ts)
 │   │   ├── tags/               # Misma forma, más palette.ts y suggestions.ts
 │   │   ├── actors/             # Misma forma, más suggestions.ts
 │   │   └── backups/            # Botón y cuadro de Respaldos, y su store

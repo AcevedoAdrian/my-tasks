@@ -242,7 +242,7 @@ El contenido va sobre una superficie flotante con bordes redondeados y una sombr
 ### 6.3. Desplazamiento
 
 - La barra lateral y el panel se desplazan por separado.
-- Respaldos queda siempre visible al pie de la barra lateral. El progreso general va a quedar fijo justo arriba (ver [Progreso general](#11-progreso-general)).
+- Respaldos queda siempre visible al pie de la barra lateral. El progreso general queda fijo justo arriba (ver [Progreso general](#11-progreso-general)).
 - Los proyectos y las etiquetas se desplazan cuando no entran.
 
 Falta definir qué pasa al achicar la ventana. Hoy el mínimo es 720×480.
@@ -256,7 +256,7 @@ Falta definir qué pasa al achicar la ventana. Hoy el mínimo es 720×480.
 3. Proyectos.
 4. Etiquetas.
 5. Actores.
-6. Progreso general (pendiente).
+6. Progreso general.
 7. Respaldos.
 
 ### 7.2. Distribución
@@ -464,7 +464,7 @@ Al completar una tarea:
 4. El título queda tachado.
 5. El texto se atenúa.
 6. Se actualizan los contadores.
-7. Se actualiza el progreso general (cuando exista).
+7. Se actualiza el progreso general.
 8. Se ofrece Deshacer durante 5 segundos.
 9. Pasado ese tiempo, la tarea sale de la lista de pendientes.
 
@@ -487,7 +487,7 @@ Se ven al pie de la lista, ordenadas por fecha de finalización, la última arri
 
 ## 11. Progreso general
 
-**Pendiente:** se implementa en una rama propia, `feat/progress`, después de la etapa 8. Ahí se agrega también a `producto.md`.
+Las reglas también están en `producto.md`.
 
 ### 11.1. Objetivo
 
@@ -514,10 +514,13 @@ Progreso general                 33%
 | Altura | 5 px |
 | Extremos | Redondeados |
 | Color del progreso | Verde salvia |
-| Color de fondo | Dusty Blush |
-| Duración de la animación | 300 ms |
-| Porcentaje | Alineado a la derecha |
-| Contador | Debajo de la barra |
+| Color de fondo | Dusty Blush en el tema claro y `#474139` en el oscuro (el color de los divisores) |
+| Duración de la animación | 300 ms, sin animación si el sistema pide menos movimiento |
+| "Progreso general" | DM Sans, 14 px, 500, como el menú lateral |
+| Porcentaje | Alineado a la derecha, con el estilo de los contadores (13 px, 500, texto secundario) |
+| Contador | Debajo de la barra, 13 px y texto secundario. Con una sola tarea dice "1 de 1 completada" |
+
+En el tema claro el fondo de la barra casi no se distingue del de la barra lateral (1,2). No hace falta: el avance lo muestran el verde, que sí tiene contraste, y el texto (ver [Accesibilidad](#17-accesibilidad)).
 
 ### 11.5. Cálculo
 
@@ -528,14 +531,16 @@ progreso = (completadas / total) × 100
 
 Por ejemplo, con 6 pendientes y 3 completadas: total 9, progreso 33 %.
 
+El resultado se redondea hacia abajo, para que 100 % signifique que no queda ninguna pendiente: con 199 de 200 completadas dice 99 %, no 100 %.
+
 ### 11.6. Reglas
 
 - Es general: incluye todos los proyectos.
 - No depende de la vista elegida ni de los filtros.
 - Las tareas borradas no cuentan.
 - Cada tarea cuenta una sola vez.
-- Se actualiza al crear, completar, reabrir o borrar una tarea.
-- Sin tareas, la barra no se muestra.
+- Se actualiza al crear, completar, reabrir o borrar una tarea, y al borrar un proyecto con sus tareas.
+- Sin tareas no se muestra nada: ni la barra, ni los textos, ni su separador.
 - El porcentaje es un número entero.
 
 ## 12. Etiquetas
@@ -739,6 +744,8 @@ Contrastes medidos con la fórmula de WCAG (mínimo 4,5 para texto y 3 para bord
 | Texto de error sobre el panel | 6,0 | 7,4 |
 | Check sobre verde salvia | 4,9 | 7,4 |
 | Verde salvia sobre el panel | 4,6 | 6,4 |
+| Verde salvia sobre el fondo de la barra de progreso | 3,5 | 4,5 |
+| Verde salvia sobre el fondo general (barra de progreso) | 4,1 | 7,4 |
 | Borde gris cálido sobre el panel | 3,4 | 3,5 |
 | Borde gris cálido sobre el bloc | 3,6 | 3,2 |
 | Foco (oliva) sobre el panel | 6,6 | 6,5 |
@@ -819,13 +826,14 @@ Cada cambio visual se prueba en la app de escritorio (WebKitGTK):
 - [x] Control para completar a la derecha, con verde salvia al completar.
 - [x] Etiquetas con fondo pastel.
 - [x] Agregar tarea arriba a la derecha.
-- [x] Bloc con todos los campos visibles, del mismo alto, y sus nombres alineados a la izquierda.- [x] Colores de Guardar, Cancelar y Borrar, y Borrar sin ícono.
+- [x] Bloc con todos los campos visibles, del mismo alto, y sus nombres alineados a la izquierda.
+- [x] Colores de Guardar, Cancelar y Borrar, y Borrar sin ícono.
+- [x] Barra de progreso general.
 
 ### Pendiente
 
 - [ ] Diseño gráfico definitivo del logo (hoy hay uno provisorio).
 - [ ] Ícono de la app para el sistema operativo.
-- [ ] Barra de progreso general (rama `feat/progress`).
 - [ ] Validación visual del tema oscuro y de sus botones.
 - [ ] Colores definitivos de las etiquetas en los dos temas.
 - [ ] Validación visual del bloc.
@@ -847,7 +855,7 @@ Están en `src/styles/index.css`, dentro de `@theme`, con nombres según su uso.
 | Blanco cálido del bloc | `--color-sheet` | `bg-sheet` |
 | text-primary | `--color-ink` | Color por defecto; `text-ink` si hay que volver a él |
 | text-secondary | `--color-muted` | `text-muted` |
-| divider | `--color-divider` | `border-divider`, `divide-divider` |
+| divider | `--color-divider` | `border-divider`, `divide-divider`; `bg-divider` en el fondo de la barra de progreso |
 | Separador lateral | `--color-separator` | `border-separator` |
 | Gris cálido de los controles | `--color-control` | `border-control` |
 | Mouse encima | `--color-hover` | `hover:bg-hover` |
@@ -890,6 +898,7 @@ Reglas:
 | `FIELD` (`components/field.ts`) | Aspecto y alto de los campos de texto y selectores con recuadro |
 | `Select` | Selector con el aspecto de los campos y su propia flecha |
 | `CompleteToggle`, `CompletedMark` | Control para completar y su relleno animado al completar |
+| `OverallProgress` | Progreso general al pie de la barra lateral. El cálculo está en `features/tasks/progress.ts` |
 | `TagChip`, `TagDot` | Etiqueta con fondo pastel y punto de color |
 | `Logo` | Logo provisorio |
 

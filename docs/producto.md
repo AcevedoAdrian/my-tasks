@@ -141,7 +141,7 @@ Al crear uno que no existe:
 - Quedan pendientes indefinidamente, hasta que se completan.
 
 ### Completar una tarea
-- Al tildarla se guarda como completada en el momento, se actualizan los contadores y queda tachada 5 segundos con la opción **Deshacer**. Después se oculta.
+- Al tildarla se guarda como completada en el momento, se actualizan los contadores y el progreso general, y queda tachada 5 segundos con la opción **Deshacer**. Después se oculta.
 - Cada tarea tildada tiene sus propios 5 segundos y su propio **Deshacer**.
 - Las completadas se ven al pie de la lista con "Mostrar completadas (N)", ordenadas por fecha de finalización, la última arriba.
 - Destildarla la devuelve a pendientes, en el lugar que le toca por su fecha de creación.
@@ -164,6 +164,17 @@ Al crear uno que no existe:
 | Aviso al borrar una etiqueta o un actor | Todas las tareas que lo tienen, pendientes y completadas |
 
 Las tareas borradas no se cuentan. Una tarea con tres actores cuenta una vez en Todas y una en cada actor. Si el número es cero, no se muestra.
+
+### Progreso general
+- Al pie de la barra lateral, justo arriba de **Respaldos**, siempre visible.
+- Muestra qué parte de las tareas está completada: el porcentaje, una barra y el contador ("3 de 9 completadas").
+- Es general: cuenta las tareas de todos los proyectos, sin importar la vista ni el filtro.
+- `total = pendientes + completadas` y `progreso = completadas / total`. Las tareas borradas no cuentan y cada tarea cuenta una sola vez.
+- El porcentaje es un número entero, redondeado hacia abajo: llega a 100 % solo cuando no queda ninguna pendiente.
+- Se actualiza al crear, completar, reabrir o borrar una tarea, y al borrar un proyecto con sus tareas.
+- Sin tareas, no se muestra.
+
+El aspecto está en `guia-de-estilos.md`, sección 11.
 
 ### Respaldos
 - La app hace una copia sola al abrir, una por día, y antes de cada actualización de la base. Conserva las últimas 7.
@@ -191,7 +202,7 @@ Los mensajes van en español y sin jerga. El detalle técnico queda en "Ver deta
 
 ## Interfaz
 
-- Izquierda: el logo, la vista **Todas**, los proyectos, las etiquetas, **Actores** y, al pie, **Respaldos**. Derecha, en un panel flotante: las tareas de lo que esté elegido.
+- Izquierda: el logo, la vista **Todas**, los proyectos, las etiquetas, **Actores** y, al pie, el **progreso general** y **Respaldos**. Derecha, en un panel flotante: las tareas de lo que esté elegido.
 - Proyectos y etiquetas se crean con el botón **+** de su encabezado.
 - **+ Agregar tarea** está arriba a la derecha, junto al título de la vista.
 - El aspecto de cada parte (colores, fuentes, íconos, botones) está en `guia-de-estilos.md`.
@@ -237,6 +248,10 @@ Todas las tareas, independientemente del proyecto y de las etiquetas.
 │  👥 Actores         │                                        │
 │                     │                                        │
 │ ─────────────────── │                                        │
+│ Progreso general 52%│                                        │
+│ ━━━━━━━━━━───────── │                                        │
+│ 12 de 23 completadas│                                        │
+│ ─────────────────── │                                        │
 │  💾 Respaldos       │                                        │
 └─────────────────────┴────────────────────────────────────────┘
 ```
@@ -265,6 +280,10 @@ No repite el nombre del proyecto en cada tarea. Arriba se puede filtrar por etiq
 │  👥 Actores         │                                        │
 │                     │                                        │
 │ ─────────────────── │                                        │
+│ Progreso general 52%│                                        │
+│ ━━━━━━━━━━───────── │                                        │
+│ 12 de 23 completadas│                                        │
+│ ─────────────────── │                                        │
 │  💾 Respaldos       │                                        │
 └─────────────────────┴────────────────────────────────────────┘
 ```
@@ -290,6 +309,10 @@ No repite el nombre del proyecto en cada tarea. Arriba se puede filtrar por etiq
 │ ─────────────────── │  ▸ Mostrar completadas (2)             │
 │  👥 Actores         │                                        │
 │                     │                                        │
+│ ─────────────────── │                                        │
+│ Progreso general 52%│                                        │
+│ ━━━━━━━━━━───────── │                                        │
+│ 12 de 23 completadas│                                        │
 │ ─────────────────── │                                        │
 │  💾 Respaldos       │                                        │
 └─────────────────────┴────────────────────────────────────────┘
