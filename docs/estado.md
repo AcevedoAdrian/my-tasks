@@ -4,7 +4,7 @@
 
 ## En curso
 
-Ninguna etapa en curso. La próxima es la 10, `build/rpm-package`. Antes hay que definir el estado de carga inicial y el comportamiento al achicar la ventana (ver "A definir cuando lleguemos").
+`feat/loading-and-narrow-window`: el estado de carga y el comportamiento al achicar la ventana, que había que resolver antes del paquete. El código y los tests están listos; falta probarlo a mano en la app y llevarlo a `dev`. Después sigue la etapa 10, `build/rpm-package`.
 
 ## Hecho
 
@@ -65,12 +65,20 @@ Ninguna etapa en curso. La próxima es la 10, `build/rpm-package`. Antes hay que
   - **Documentación:** sección "Progreso general" en `producto.md` y en los diagramas; la guía ya no la marca como pendiente y suma el redondeo, los contrastes y el componente. Se corrigió en la guía una línea con dos ítems pegados.
   - **Tests:** pasan 111 de TypeScript (5 del cálculo y 4 de la barra en la app) y 63 de Rust (el de la lista de proyectos ahora controla también las completadas).
   - Probada a mano en la app (22/12/2026) y llevada a `dev`.
+- [x] Carga y ventana angosta (código), antes de la etapa 10:
+  - **Definiciones:** se miró cómo lo resuelve Super Productivity y se aprobó la propuesta. Quedaron en `producto.md` y en la guía (secciones 6.4, 8.3 y 16.1).
+  - **Sin destello al abrir:** la ventana se crea oculta y Rust la muestra cuando la página terminó de cargar (`on_page_load` en `lib.rs`).
+  - **Skeleton:** al abrir, las listas de proyectos, etiquetas y tareas muestran su forma en gris (Deep Olive al 14 % en claro y `#BCAF83` al 14 % en oscuro), con un pulso suave que respeta "menos movimiento". Al cambiar de vista no aparece, para que no parpadee (`everLoaded` en el store de tareas). Componentes `SkeletonBar`, `SidebarSkeleton` y `TaskListSkeleton`.
+  - **Ventana angosta:** se mantiene el mínimo de 720×480 y la barra lateral de 240 px. Con el panel por debajo de 576 px, "Agregar tarea" queda como un botón redondo con "+" (consulta de contenedor de Tailwind en el encabezado). La lista de sugerencias ya no es más ancha que su campo.
+  - **Roadmap:** se sumó como idea la barra lateral contraíble y de ancho ajustable.
+  - **Tests:** pasan 114 de TypeScript (3 nuevos: el skeleton al abrir, que no vuelve al cambiar de vista y el nombre del botón "+") y 63 de Rust. La ventana oculta, el "+" y la lista de sugerencias se verifican a mano, porque los tests no dibujan la pantalla.
 
 ## Falta
 
 Una rama por etapa, en este orden:
 
-- [ ] 10. `build/rpm-package`: generar e instalar el `.rpm` en Fedora, lista de verificación y tag `v0.1.0`
+- [ ] Probar a mano la carga y la ventana angosta, y llevar `feat/loading-and-narrow-window` a `dev`
+- [ ] 10. `build/rpm-package`: generar e instalar el `.rpm` en Fedora, lista de verificación (que incluya la ventana en 720×480 en los dos temas y la apertura sin destello) y tag `v0.1.0`
 
 El manejo de errores se hace en cada etapa.
 
@@ -80,6 +88,5 @@ El manejo de errores se hace en cada etapa.
 
 ## A definir cuando lleguemos
 
-- El estado de carga inicial y el comportamiento al achicar la ventana (hoy el mínimo es 720×480). Quedó sin definir en la etapa 8; hay que verlo antes del paquete (etapa 10).
 - Los pendientes de la guía de estilos: logo definitivo e ícono de la app, colores propios de las etiquetas y validación del tema oscuro (sección 19 de la guía).
 - La lista de verificación a mano de la app instalada. Etapa 10.
