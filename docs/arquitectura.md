@@ -85,7 +85,7 @@ mis-tareas/
 │   │   └── tauri/              # Implementación: llama a los comandos de Rust
 │   │       ├── command.ts      # Ejecuta un comando, valida la respuesta y traduce errores
 │   │       ├── names.ts        # Nombre y name_key que reciben los comandos
-│   │       └── window.ts       # Cierre y recarga de la ventana
+│   │       └── window.ts       # Mostrar, cerrar y recargar la ventana
 │   ├── styles/
 │   │   └── index.css           # Tailwind y los valores de la guía de estilos (colores de los dos temas, fuentes, foco)
 │   ├── __tests__/              # Tests de lo que no es de ninguna feature (App)
@@ -101,6 +101,7 @@ mis-tareas/
 │   │   ├── backups.rs          # Respaldos automáticos, exportar, restaurar y selectores de archivo
 │   │   ├── backups/tests.rs
 │   │   ├── error.rs            # Errores que los comandos devuelven al frontend
+│   │   ├── window.rs           # Mostrar la ventana al arrancar, en el color del tema
 │   │   ├── projects.rs         # Comandos y SQL de cada funcionalidad
 │   │   ├── projects/tests.rs
 │   │   ├── tasks.rs
@@ -193,7 +194,9 @@ deleted_at  opcional      updated_at                   PK (task_id, actor_id)
 
 ## Arranque
 
-- La ventana se crea oculta (`"visible": false` en `tauri.conf.json`) y Rust la muestra cuando la página terminó de cargar (`on_page_load` en `lib.rs`). Así no se ve el webview en blanco antes de que carguen los estilos. Al mostrarla desde Rust, un error de la interfaz no puede dejarla oculta, y no hace falta darle permisos de ventana al frontend.
+- La ventana se crea oculta (`"visible": false` en `tauri.conf.json`). `App` la muestra al dibujarse con el comando `show_window` (`src-tauri/src/window.rs`), al que le pasa el color de fondo calculado de la página. Rust aplica ese color a la ventana y al webview antes de mostrarla: es el que WebKitGTK pinta hasta tener el primer cuadro, y sin él es blanco. Como el color sale del CSS, siempre coincide con el tema que eligió el webview.
+- Si la interfaz no la muestra, por ejemplo por un error al cargar, Rust la muestra igual 3 segundos después de que terminó de cargar la página (`on_page_load`). Así la app nunca queda abierta e invisible.
+- `show_window` es un comando propio, así que no hace falta darle permisos de ventana al frontend en `capabilities/`.
 - Mientras los stores no tienen datos, las listas muestran su skeleton: los de proyectos y etiquetas usan su `loaded`, y la lista de tareas usa `everLoaded`, que no vuelve a `false` al cambiar de vista. Así el skeleton aparece solo al abrir la app.
 
 ## Datos y respaldos

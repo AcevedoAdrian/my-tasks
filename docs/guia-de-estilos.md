@@ -739,7 +739,7 @@ Los errores van en español y sin jerga. Los de validación, junto al campo. Lo 
 
 ### 16.1. Carga
 
-- **Ventana:** se crea oculta y aparece cuando la página terminó de cargar, ya con los colores del tema. Así no se ve el destello blanco del webview vacío.
+- **Ventana:** se crea oculta. Cuando la interfaz ya está dibujada, le pasa a la ventana el color de fondo de la página y recién ahí la muestra. Mientras el webview prepara su primer cuadro, se ve ese color y no el blanco que pone WebKitGTK por defecto. Si por un error la interfaz no la muestra, Rust la muestra a los 3 segundos.
 - **Skeleton:** mientras llegan los datos, las listas de Proyectos y Etiquetas de la barra lateral y la lista de tareas muestran su forma en gris.
   - Filas del mismo alto que las reales, para que nada salte cuando llegan los datos: ícono y nombre en la barra lateral; título, proyecto y círculo en la lista de tareas, con sus divisores.
   - Barras de anchos distintos, con extremos redondeados y sin borde, en el color del skeleton (ver [Valores que se agregaron](#34-valores-que-se-agregaron-al-aplicar-la-guía)).

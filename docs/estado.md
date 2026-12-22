@@ -67,11 +67,12 @@
   - Probada a mano en la app (22/12/2026) y llevada a `dev`.
 - [x] Carga y ventana angosta (código), antes de la etapa 10:
   - **Definiciones:** se miró cómo lo resuelve Super Productivity y se aprobó la propuesta. Quedaron en `producto.md` y en la guía (secciones 6.4, 8.3 y 16.1).
-  - **Sin destello al abrir:** la ventana se crea oculta y Rust la muestra cuando la página terminó de cargar (`on_page_load` en `lib.rs`).
+  - **Sin destello al abrir:** la ventana se crea oculta. Cuando `App` se dibuja, llama al comando `show_window` (`src-tauri/src/window.rs`) con el color de fondo de la página. Rust se lo aplica a la ventana y al webview y la muestra. Si a los 3 segundos de cargar la página no se mostró, Rust la muestra igual.
+    - El primer intento solo mostraba la ventana al terminar de cargar la página, y el destello seguía: WebKitGTK pinta de blanco hasta tener el primer cuadro. Por eso ahora se le da antes el color del tema.
   - **Skeleton:** al abrir, las listas de proyectos, etiquetas y tareas muestran su forma en gris (Deep Olive al 14 % en claro y `#BCAF83` al 14 % en oscuro), con un pulso suave que respeta "menos movimiento". Al cambiar de vista no aparece, para que no parpadee (`everLoaded` en el store de tareas). Componentes `SkeletonBar`, `SidebarSkeleton` y `TaskListSkeleton`.
   - **Ventana angosta:** se mantiene el mínimo de 720×480 y la barra lateral de 240 px. Con el panel por debajo de 576 px, "Agregar tarea" queda como un botón redondo con "+" (consulta de contenedor de Tailwind en el encabezado). La lista de sugerencias ya no es más ancha que su campo.
   - **Roadmap:** se sumó como idea la barra lateral contraíble y de ancho ajustable.
-  - **Tests:** pasan 114 de TypeScript (3 nuevos: el skeleton al abrir, que no vuelve al cambiar de vista y el nombre del botón "+") y 63 de Rust. La ventana oculta, el "+" y la lista de sugerencias se verifican a mano, porque los tests no dibujan la pantalla.
+  - **Tests:** pasan 116 de TypeScript (5 nuevos: el skeleton al abrir, que no vuelve al cambiar de vista, el nombre del botón "+" y el color con que se pide mostrar la ventana, con y sin fondo en la página) y 63 de Rust. Que no haya destello, el "+" y la lista de sugerencias se verifican a mano, porque los tests no dibujan la pantalla.
 
 ## Falta
 
