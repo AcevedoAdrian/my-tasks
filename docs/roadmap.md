@@ -15,6 +15,7 @@ Cosas que queremos o podríamos querer **después** de la primera versión. Nada
 
 - [ ] Reordenar tareas arrastrándolas
 - [ ] Ver la tarea en un panel a la derecha, como Super Productivity, en lugar del bloc en la lista
+- [ ] Barra lateral que se contrae a solo íconos y a la que se le cambia el ancho arrastrando, como Super Productivity
 - [ ] Escribir `#etiqueta` en el título para asignarla
 - [ ] Agrupar las tareas de un proyecto por etiqueta, como opción de vista
 - [ ] Vista "Hoy"

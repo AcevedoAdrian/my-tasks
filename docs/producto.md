@@ -208,6 +208,8 @@ Los mensajes van en español y sin jerga. El detalle técnico queda en "Ver deta
 - El aspecto de cada parte (colores, fuentes, íconos, botones) está en `guia-de-estilos.md`.
 - Tema claro y oscuro, siguiendo el del sistema. No hay selector manual.
 - La app abre siempre en **Todas**.
+- Al abrir, la ventana aparece recién cuando la interfaz está lista, ya con los colores del tema, sin el destello blanco. Mientras llegan los datos, las listas de proyectos, de etiquetas y de tareas muestran su forma en gris, en los tonos de la app (un *skeleton*). Los contadores y el progreso aparecen con los datos. Al cambiar de vista no se muestra: los datos llegan al instante y solo parpadearía.
+- La ventana mide como mínimo 720×480. La barra lateral tiene siempre el mismo ancho: al achicar la ventana se angosta el panel. Con el panel angosto, **+ Agregar tarea** queda como un botón redondo con **+**.
 - La barra lateral y la lista de tareas se desplazan por separado.
 - Los nombres largos de la barra lateral se cortan con "…" y se ven completos al pasar el mouse.
 - Todo se puede recorrer con `Tab` y activar con `Enter`. No hay otros atajos fuera de los del bloc.

@@ -127,6 +127,9 @@ Hacían falta para los estados que la guía nombra pero no define. Todos pasan e
 | Botón secundario: fondo y texto | `#E4EBF0` y `#425B70` | `#323D47` y `#C9D7E3` |
 | Botón Borrar: fondo y texto | `#FCE8E6` y `#A33D32` | `#4A2724` y `#F3B8B0` |
 | Texto de error | `#A33D32` | `#F0A99F` |
+| Skeleton de carga | Deep Olive al 14 % | `#BCAF83` al 14 % |
+
+El skeleton es decorativo y no necesita llegar al contraste mínimo: sobre los fondos da entre 1,2 y 1,3, tenue pero visible.
 
 ### 3.5. Comportamiento de los temas
 
@@ -245,7 +248,17 @@ El contenido va sobre una superficie flotante con bordes redondeados y una sombr
 - Respaldos queda siempre visible al pie de la barra lateral. El progreso general queda fijo justo arriba (ver [Progreso general](#11-progreso-general)).
 - Los proyectos y las etiquetas se desplazan cuando no entran.
 
-Falta definir qué pasa al achicar la ventana. Hoy el mínimo es 720×480.
+### 6.4. Ventana angosta
+
+- La ventana mide como mínimo 720×480. Media pantalla de un monitor de 1920 px (960 px) entra con lugar.
+- La barra lateral tiene siempre 240 px: no se contrae ni se esconde. Lo que se angosta es el panel; en el mínimo le quedan unos 400 px para el contenido.
+- Con el contenido del panel por debajo de 576 px (la ventana por debajo de unos 900 px), "Agregar tarea" queda solo con el símbolo más, para que el título de la vista tenga lugar (ver [Botón Agregar tarea](#83-botón-agregar-tarea)).
+- Los títulos y los nombres pasan a varias líneas.
+- La lista de sugerencias de actores y etiquetas no es más ancha que su campo, así nunca se sale del panel.
+- Un cuadro de diálogo más alto que la ventana se desplaza por dentro.
+- Con poco alto, el progreso y Respaldos quedan fijos al pie de la barra lateral y el resto se desplaza.
+
+Super Productivity permite contraer la barra lateral a íconos y cambiarle el ancho. Con este mínimo no hace falta; quedó como idea en `roadmap.md`.
 
 ## 7. Barra lateral
 
@@ -378,6 +391,7 @@ En las vistas de proyecto, etiqueta y actor, los botones de editar (✎) y borra
 - Botón principal: fondo Deep Olive y texto blanco en el tema claro.
 - Símbolo más a la izquierda del texto "Agregar tarea".
 - Esquinas redondeadas y transición suave al pasar el mouse.
+- Con el panel angosto (ver [Ventana angosta](#64-ventana-angosta)) queda solo el símbolo más, en un botón redondo de 36 px con los mismos colores. Su nombre se ve al pasar el mouse y lo leen los lectores de pantalla.
 
 ### 8.4. Vista Todas
 
@@ -694,6 +708,9 @@ Las animaciones dan una respuesta visual inmediata y ayudan a entender los cambi
 | Completar una tarea | 200 ms |
 | Actualizar el progreso | 300 ms |
 | Mouse encima de un botón o elemento | 150 ms |
+| Pulso del skeleton de carga | 2 s, en bucle |
+
+Si el sistema pide menos movimiento, no hay animaciones.
 
 ### 15.3. Estados interactivos
 
@@ -711,6 +728,7 @@ Normal, mouse encima, foco de teclado, presionado, seleccionado y, cuando corres
 
 | Situación | Qué se muestra |
 |---|---|
+| Al abrir la app | La ventana aparece con la interfaz ya dibujada, y las listas muestran su skeleton hasta que llegan los datos (ver [Carga](#161-carga)) |
 | Vista sin tareas | "Sin tareas", y Agregar tarea sigue disponible |
 | Todas completadas | "✓ Todo al día" |
 | Filtro sin resultados | "Ninguna tarea con este filtro" |
@@ -718,6 +736,17 @@ Normal, mouse encima, foco de teclado, presionado, seleccionado y, cuando corres
 | Tarea completada o borrada | Deshacer durante 5 segundos (ver `producto.md`) |
 
 Los errores van en español y sin jerga. Los de validación, junto al campo. Lo que se puede reintentar ofrece "Reintentar". El detalle técnico queda en "Ver detalle".
+
+### 16.1. Carga
+
+- **Ventana:** se crea oculta y aparece cuando la página terminó de cargar, ya con los colores del tema. Así no se ve el destello blanco del webview vacío.
+- **Skeleton:** mientras llegan los datos, las listas de Proyectos y Etiquetas de la barra lateral y la lista de tareas muestran su forma en gris.
+  - Filas del mismo alto que las reales, para que nada salte cuando llegan los datos: ícono y nombre en la barra lateral; título, proyecto y círculo en la lista de tareas, con sus divisores.
+  - Barras de anchos distintos, con extremos redondeados y sin borde, en el color del skeleton (ver [Valores que se agregaron](#34-valores-que-se-agregaron-al-aplicar-la-guía)).
+  - Un pulso suave de 2 s, que no se anima si el sistema pide menos movimiento.
+  - Para los lectores de pantalla dice "Cargando proyectos…", "Cargando etiquetas…" o "Cargando tareas…".
+- **Lo que no tiene skeleton:** los encabezados, los botones, "Todas" y Actores se ven enseguida, porque no dependen de los datos. Los contadores y el progreso aparecen con los datos.
+- **Solo al abrir:** después, cambiar de vista es instantáneo y un skeleton solo parpadearía.
 
 ## 17. Accesibilidad
 
@@ -805,7 +834,8 @@ Cada cambio visual se prueba en la app de escritorio (WebKitGTK):
 - Nombres y títulos largos.
 - Listas vacías y con muchas tareas.
 - Bloc completo y con errores de validación.
-- Distintos tamaños de ventana.
+- La ventana en su tamaño mínimo (720×480) y en uno grande.
+- La apertura de la app: sin destello blanco y con el skeleton.
 
 ## 19. Estado de las definiciones
 
@@ -829,6 +859,8 @@ Cada cambio visual se prueba en la app de escritorio (WebKitGTK):
 - [x] Bloc con todos los campos visibles, del mismo alto, y sus nombres alineados a la izquierda.
 - [x] Colores de Guardar, Cancelar y Borrar, y Borrar sin ícono.
 - [x] Barra de progreso general.
+- [x] Estado de carga: ventana sin destello y skeleton.
+- [x] Comportamiento al achicar la ventana.
 
 ### Pendiente
 
@@ -839,8 +871,6 @@ Cada cambio visual se prueba en la app de escritorio (WebKitGTK):
 - [ ] Validación visual del bloc.
 - [ ] Diseño detallado de las vistas de proyecto, etiqueta y actores.
 - [ ] Diseño detallado de los cuadros de diálogo, de Respaldos y de los mensajes de error.
-- [ ] Estados de carga.
-- [ ] Comportamiento al achicar la ventana.
 
 ## 20. En el código
 
@@ -865,6 +895,7 @@ Están en `src/styles/index.css`, dentro de `@theme`, con nombres según su uso.
 | Botón secundario | `--color-secondary`, `--color-on-secondary` | Lo aplica `Button` |
 | Botón Borrar | `--color-danger`, `--color-on-danger` | Lo aplica `Button` |
 | Error | `--color-error` | `text-error`, `border-error` |
+| Skeleton de carga | `--color-skeleton` | Lo aplica `SkeletonBar` |
 | Identidad (logo) | `--color-mist`, `--color-ochre`, `--color-olive` | Solo en `Logo` |
 
 Reglas:
@@ -888,7 +919,7 @@ Reglas:
 
 | Componente | Qué resuelve |
 |---|---|
-| `Button` | Botones con texto: `primary`, `secondary` (por defecto) y `danger` |
+| `Button` | Botones con texto: `primary`, `secondary` (por defecto) y `danger`. `className` le suma clases, por ejemplo para cambiarlo según el ancho del panel |
 | `IconButton` | Botones con solo un ícono, con su nombre para lectores de pantalla |
 | `ViewTitle` | Título de la vista en el panel |
 | `SidebarSection` | Sección de la barra lateral con su encabezado y el botón redondo para crear |
@@ -899,6 +930,8 @@ Reglas:
 | `Select` | Selector con el aspecto de los campos y su propia flecha |
 | `CompleteToggle`, `CompletedMark` | Control para completar y su relleno animado al completar |
 | `OverallProgress` | Progreso general al pie de la barra lateral. El cálculo está en `features/tasks/progress.ts` |
+| `SkeletonBar` | Forma gris de lo que todavía se está cargando, con su pulso |
+| `SidebarSkeleton`, `TaskListSkeleton` | Skeleton de una lista de la barra lateral y de la lista de tareas |
 | `TagChip`, `TagDot` | Etiqueta con fondo pastel y punto de color |
 | `Logo` | Logo provisorio |
 

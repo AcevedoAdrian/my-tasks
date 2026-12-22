@@ -63,7 +63,7 @@ mis-tareas/
 │   ├── main.tsx
 │   ├── App.tsx
 │   ├── router.tsx              # React Router: vistas Todas, proyecto, etiqueta y actor
-│   ├── components/             # UI reutilizable: Button, IconButton, Modal, ViewTitle, SidebarSection, SidebarLink, Logo, NameDialog, DeleteDialog, Autocomplete, avisos de error y field.ts (campos)
+│   ├── components/             # UI reutilizable: Button, IconButton, Modal, ViewTitle, SidebarSection, SidebarLink, SkeletonBar, SidebarSkeleton, Logo, NameDialog, DeleteDialog, Autocomplete, avisos de error y field.ts (campos)
 │   ├── layouts/
 │   │   └── MainLayout.tsx      # Sidebar + contenido
 │   ├── features/
@@ -190,6 +190,11 @@ deleted_at  opcional      updated_at                   PK (task_id, actor_id)
 - Cada operación usa una única fecha y hora para todo lo que modifica. Así, un proyecto y las tareas borradas con él comparten `deleted_at`.
 - Dos tareas con la misma fecha se ordenan por ID.
 - Índices: tareas por proyecto, por etiqueta y por actor. Los demás se agregan según las consultas reales.
+
+## Arranque
+
+- La ventana se crea oculta (`"visible": false` en `tauri.conf.json`) y Rust la muestra cuando la página terminó de cargar (`on_page_load` en `lib.rs`). Así no se ve el webview en blanco antes de que carguen los estilos. Al mostrarla desde Rust, un error de la interfaz no puede dejarla oculta, y no hace falta darle permisos de ventana al frontend.
+- Mientras los stores no tienen datos, las listas muestran su skeleton: los de proyectos y etiquetas usan su `loaded`, y la lista de tareas usa `everLoaded`, que no vuelve a `false` al cambiar de vista. Así el skeleton aparece solo al abrir la app.
 
 ## Datos y respaldos
 
