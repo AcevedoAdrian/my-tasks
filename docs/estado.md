@@ -4,7 +4,7 @@
 
 ## En curso
 
-Etapa 9, `feat/progress`. El código y los tests están listos; falta probarla a mano en la app (tema claro y oscuro) y llevarla a `dev`.
+Ninguna etapa en curso. La próxima es la 10, `build/rpm-package`. Antes hay que definir el estado de carga inicial y el comportamiento al achicar la ventana (ver "A definir cuando lleguemos").
 
 ## Hecho
 
@@ -64,12 +64,12 @@ Etapa 9, `feat/progress`. El código y los tests están listos; falta probarla a
   - **Contraste:** el verde sobre el fondo de la barra da 3,5 en claro y 4,5 en oscuro. El fondo de la barra casi no se distingue del de la barra lateral en el tema claro (1,2), pero el avance lo muestran el verde y el texto.
   - **Documentación:** sección "Progreso general" en `producto.md` y en los diagramas; la guía ya no la marca como pendiente y suma el redondeo, los contrastes y el componente. Se corrigió en la guía una línea con dos ítems pegados.
   - **Tests:** pasan 111 de TypeScript (5 del cálculo y 4 de la barra en la app) y 63 de Rust (el de la lista de proyectos ahora controla también las completadas).
+  - Probada a mano en la app (22/12/2026) y llevada a `dev`.
 
 ## Falta
 
 Una rama por etapa, en este orden:
 
-- [ ] 9. `feat/progress`: probar el progreso general a mano en la app y llevarlo a `dev`
 - [ ] 10. `build/rpm-package`: generar e instalar el `.rpm` en Fedora, lista de verificación y tag `v0.1.0`
 
 El manejo de errores se hace en cada etapa.
