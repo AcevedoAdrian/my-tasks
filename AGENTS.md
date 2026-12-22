@@ -32,6 +32,7 @@ Reglas para trabajar en `mis-tareas`, una app de escritorio de tareas (Tauri 2 +
 - `docs/producto.md`: qué hace la app y qué no
 - `docs/arquitectura.md`: stack, estructura, modelo de datos
 - `docs/convenciones.md`: código limpio, SOLID, tests, git
+- `docs/guia-de-estilos.md`: colores, tipografía, íconos, componentes de la interfaz y cómo se aplican en el código
 - `docs/roadmap.md`: ideas a futuro
 - `docs/decisiones/001-tauri.md`: por qué Tauri
 - `docs/decisiones/002-sqlite-sin-orm.md`: por qué SQLite sin ORM y con el SQL en Rust
@@ -43,3 +44,4 @@ Reglas para trabajar en `mis-tareas`, una app de escritorio de tareas (Tauri 2 +
 - `docs/decisiones/008-actores-como-campo-propio.md`: por qué los actores no son etiquetas
 - `docs/decisiones/009-nombres-unicos.md`: cómo se evitan los nombres duplicados
 - `docs/decisiones/010-respaldos.md`: cómo se protegen los datos
+- `docs/decisiones/011-guia-de-estilos.md`: colores propios, fuentes empaquetadas e íconos

@@ -150,7 +150,7 @@ Al crear uno que no existe:
 
 ### Borrar
 - Borrar no elimina de verdad: el registro se marca como borrado (papelera). Vale para proyectos, tareas, etiquetas y actores.
-- Una tarea se borra con el 🗑 del bloc. Se pide confirmación y después queda en su lugar de la lista, con **Deshacer**, durante 5 segundos.
+- Una tarea se borra con el botón **Borrar** del bloc. Se pide confirmación y después queda en su lugar de la lista, con **Deshacer**, durante 5 segundos.
 - **Completada** ("ya lo hice") y **borrada** ("no la quiero") son cosas distintas.
 - La pantalla para ver y restaurar la papelera queda para más adelante.
 
@@ -191,7 +191,10 @@ Los mensajes van en español y sin jerga. El detalle técnico queda en "Ver deta
 
 ## Interfaz
 
-- Izquierda: la vista **Todas**, **Actores**, los proyectos y las etiquetas. Derecha: las tareas de lo que esté elegido.
+- Izquierda: el logo, la vista **Todas**, los proyectos, las etiquetas, **Actores** y, al pie, **Respaldos**. Derecha, en un panel flotante: las tareas de lo que esté elegido.
+- Proyectos y etiquetas se crean con el botón **+** de su encabezado.
+- **+ Agregar tarea** está arriba a la derecha, junto al título de la vista.
+- El aspecto de cada parte (colores, fuentes, íconos, botones) está en `guia-de-estilos.md`.
 - Tema claro y oscuro, siguiendo el del sistema. No hay selector manual.
 - La app abre siempre en **Todas**.
 - La barra lateral y la lista de tareas se desplazan por separado.
@@ -208,7 +211,7 @@ Los actores tienen la misma vista que una etiqueta. La A/S no aparece en ningún
 | Una etiqueta o un actor | Título | Proyecto | Etiquetas |
 | Un proyecto | Título | Etiquetas | |
 
-Si la tarea no tiene etiquetas, esa línea no aparece. El `▾` despliega la descripción y solo aparece si la tarea tiene una.
+Si la tarea no tiene etiquetas, esa línea no aparece. El `▾` despliega la descripción y solo aparece si la tarea tiene una. El círculo `○` para completarla está a la derecha, y todos quedan en una misma columna.
 
 ### Vista Todas (pantalla principal)
 
@@ -216,25 +219,24 @@ Todas las tareas, independientemente del proyecto y de las etiquetas.
 
 ```
 ┌─────────────────────┬────────────────────────────────────────┐
-│ Mis tareas          │  Todas las tareas                      │
+│ ■ Mis tareas        │  Todas las tareas    [+ Agregar tarea] │
 │                     │                                        │
-│ ▌Todas         11   │  + Agregar tarea                       │
+│ ▌Todas         11   │  Llamar al proveedor                ○  │
+│ ─────────────────── │  Sin proyecto                          │
+│ PROYECTOS         + │  ────────────────────────────────────  │
+│  📥 Sin proyecto  2 │  Revisar antispam                   ○  │
+│  📁 Desarrollo    3 │  Desarrollo                            │
+│  📁 Infraestruct. 5 │  [Correo]                              │
+│  📁 Soporte       1 │  ────────────────────────────────────  │
+│ ─────────────────── │  Configurar proxy                ▾  ○  │
+│ ETIQUETAS         + │  Infraestructura                       │
+│  ● Correo         1 │  [Seguridad] [Web]                     │
+│  ● Seguridad      2 │                                        │
+│  ● Web            3 │  ▸ Mostrar completadas (12)            │
+│ ─────────────────── │                                        │
 │  👥 Actores         │                                        │
 │                     │                                        │
-│ PROYECTOS           │  [ ] Llamar al proveedor               │
-│  📥 Sin proyecto  2 │      📥 Sin proyecto                   │
-│  ────────────────   │  ────────────────────────────────────  │
-│  📁 Desarrollo    3 │  [ ] Revisar antispam                  │
-│  📁 Infraestruct. 5 │      📁 Desarrollo                     │
-│  📁 Soporte       1 │      [Correo]                          │
-│ + Nuevo proyecto    │  ────────────────────────────────────  │
-│                     │  [ ] Configurar proxy               ▾  │
-│ ETIQUETAS           │      📁 Infraestructura                │
-│  ● Correo         1 │      [Seguridad] [Web]                 │
-│  ● Seguridad      2 │                                        │
-│  ● Web            3 │  Mostrar completadas (12)              │
-│ + Nueva etiqueta    │                                        │
-│                     │                                        │
+│ ─────────────────── │                                        │
 │  💾 Respaldos       │                                        │
 └─────────────────────┴────────────────────────────────────────┘
 ```
@@ -245,25 +247,24 @@ No repite el nombre del proyecto en cada tarea. Arriba se puede filtrar por etiq
 
 ```
 ┌─────────────────────┬────────────────────────────────────────┐
-│ Mis tareas          │  📁 Desarrollo                  ✎  🗑  │
+│ ■ Mis tareas        │  Desarrollo   ✎ 🗑  [+ Agregar tarea]  │
 │                     │  Filtrar: [Todas] [Correo]             │
 │  Todas         11   │           [Seguridad] [Web]            │
-│  👥 Actores         │                                        │
-│                     │  + Agregar tarea                       │
-│ PROYECTOS           │                                        │
-│  📥 Sin proyecto  2 │  [ ] Revisar antispam                  │
-│  ────────────────   │      [Correo]                          │
+│ ─────────────────── │                                        │
+│ PROYECTOS         + │  Revisar antispam                   ○  │
+│  📥 Sin proyecto  2 │  [Correo]                              │
 │ ▌📁 Desarrollo    3 │  ────────────────────────────────────  │
-│  📁 Infraestruct. 5 │  [ ] Migrar landing                 ▾  │
-│  📁 Soporte       1 │      [Web]                             │
-│ + Nuevo proyecto    │  ────────────────────────────────────  │
-│                     │  [ ] Actualizar SSL                    │
-│ ETIQUETAS           │      [Seguridad] [Web]                 │
-│  ● Correo         1 │                                        │
-│  ● Seguridad      2 │  Mostrar completadas (4)               │
-│  ● Web            3 │                                        │
-│ + Nueva etiqueta    │                                        │
+│  📁 Infraestruct. 5 │  Migrar landing                  ▾  ○  │
+│  📁 Soporte       1 │  [Web]                                 │
+│ ─────────────────── │  ────────────────────────────────────  │
+│ ETIQUETAS         + │  Actualizar SSL                     ○  │
+│  ● Correo         1 │  [Seguridad] [Web]                     │
+│  ● Seguridad      2 │                                        │
+│  ● Web            3 │  ▸ Mostrar completadas (4)             │
+│ ─────────────────── │                                        │
+│  👥 Actores         │                                        │
 │                     │                                        │
+│ ─────────────────── │                                        │
 │  💾 Respaldos       │                                        │
 └─────────────────────┴────────────────────────────────────────┘
 ```
@@ -272,25 +273,24 @@ No repite el nombre del proyecto en cada tarea. Arriba se puede filtrar por etiq
 
 ```
 ┌─────────────────────┬────────────────────────────────────────┐
-│ Mis tareas          │  ● Web                          ✎  🗑  │
+│ ■ Mis tareas        │  ● Web        ✎ 🗑  [+ Agregar tarea]  │
 │                     │                                        │
-│  Todas         11   │  + Agregar tarea                       │
+│  Todas         11   │  Configurar proxy                ▾  ○  │
+│ ─────────────────── │  Infraestructura                       │
+│ PROYECTOS         + │  [Seguridad] [Web]                     │
+│  📥 Sin proyecto  2 │  ────────────────────────────────────  │
+│  📁 Desarrollo    3 │  Migrar landing                  ▾  ○  │
+│  📁 Infraestruct. 5 │  Desarrollo                            │
+│  📁 Soporte       1 │  [Web]                                 │
+│ ─────────────────── │  ────────────────────────────────────  │
+│ ETIQUETAS         + │  Actualizar SSL                     ○  │
+│  ● Correo         1 │  Desarrollo                            │
+│  ● Seguridad      2 │  [Seguridad] [Web]                     │
+│ ▌● Web            3 │                                        │
+│ ─────────────────── │  ▸ Mostrar completadas (2)             │
 │  👥 Actores         │                                        │
 │                     │                                        │
-│ PROYECTOS           │  [ ] Configurar proxy               ▾  │
-│  📥 Sin proyecto  2 │      📁 Infraestructura                │
-│  ────────────────   │      [Seguridad] [Web]                 │
-│  📁 Desarrollo    3 │  ────────────────────────────────────  │
-│  📁 Infraestruct. 5 │  [ ] Migrar landing                 ▾  │
-│  📁 Soporte       1 │      📁 Desarrollo                     │
-│ + Nuevo proyecto    │      [Web]                             │
-│                     │  ────────────────────────────────────  │
-│ ETIQUETAS           │  [ ] Actualizar SSL                    │
-│  ● Correo         1 │      📁 Desarrollo                     │
-│  ● Seguridad      2 │      [Seguridad] [Web]                 │
-│ ▌● Web            3 │                                        │
-│ + Nueva etiqueta    │  Mostrar completadas (2)               │
-│                     │                                        │
+│ ─────────────────── │                                        │
 │  💾 Respaldos       │                                        │
 └─────────────────────┴────────────────────────────────────────┘
 ```
@@ -314,14 +314,16 @@ Para **entrar a una tarea** se hace click sobre ella: se abre ese mismo bloc, ah
 │ Avisar a administración antes del 20.        │  ← descripción (opcional)
 │                                              │
 │ ──────────────────────────────────────────── │
-│ 📁 Desarrollo ▾                              │  ← proyecto
-│ 👥 [Dirección · BB ✕]  Agregar actor...      │  ← actores (opcional)
-│ 🏷️ [Web ✕]  Agregar etiqueta...              │  ← etiquetas (opcional)
-│ 📄 A/S  [ 1234 ] / [ 2026 ]                  │  ← actuación simple (opcional)
-│                                              │
-│ 🗑                      Cancelar   [Guardar] │
+│  Proyecto  [ Desarrollo ▾ ]                  │  ← proyecto
+│   Actores  [Dirección · BB ✕] Agregar actor… │  ← actores (opcional)
+│ Etiquetas  [Web ✕] Agregar etiqueta…         │  ← etiquetas (opcional)
+│       A/S  [ 1234 ] / [ 2026 ]               │  ← actuación simple (opcional)
+│ ──────────────────────────────────────────── │
+│ [Borrar]                [Cancelar] [Guardar] │
 └──────────────────────────────────────────────┘
 ```
+
+**Borrar** aparece solo al editar una tarea que ya existe.
 
 #### Qué viene cargado al crear
 
