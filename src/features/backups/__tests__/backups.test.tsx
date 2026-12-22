@@ -13,6 +13,7 @@ import { useBackupStore } from "../store";
 vi.mock("../../../data/tauri/window", () => ({
   holdWindowClose: vi.fn<() => Promise<() => void>>(() => Promise.resolve(() => {})),
   closeWindow: vi.fn<() => Promise<void>>(() => Promise.resolve()),
+  showWindow: vi.fn<() => Promise<void>>(() => Promise.resolve()),
   reloadApp: vi.fn<() => void>(),
 }));
 

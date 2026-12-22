@@ -13,6 +13,7 @@ vi.mock("../../../data/tauri/window", () => ({
     Promise.resolve(() => {}),
   ),
   closeWindow: vi.fn<() => Promise<void>>(() => Promise.resolve()),
+  showWindow: vi.fn<() => Promise<void>>(() => Promise.resolve()),
 }));
 
 const DONE = "2026-01-02T00:00:00.000Z";

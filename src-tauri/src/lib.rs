@@ -8,23 +8,17 @@ mod tags;
 mod tasks;
 #[cfg(test)]
 mod test_support;
+mod window;
 
 use tauri::Manager;
-use tauri::webview::PageLoadEvent;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
-        // The window starts hidden, so the blank webview is never seen: it shows up already in the
-        // colors of the theme. Showing it from here, an error in the frontend cannot keep it hidden.
-        .on_page_load(|webview, payload| {
-            if payload.event() == PageLoadEvent::Finished
-                && let Err(error) = webview.window().show()
-            {
-                eprintln!("could not show the window: {error}");
-            }
-        })
+        // The window starts hidden and the frontend shows it with `show_window`, in the colors of
+        // the theme. This is in case it never does.
+        .on_page_load(window::show_if_forgotten)
         .setup(|app| {
             let location = db::Location::new(&app.path().app_data_dir()?, tauri::is_dev());
             let database = tauri::async_runtime::block_on(db::Database::load(location));
@@ -61,6 +55,7 @@ pub fn run() {
             backups::choose_restore_file,
             backups::restore_backup,
             backups::automatic_backup_failure,
+            window::show_window,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

@@ -15,6 +15,7 @@ vi.mock("../../../data/tauri/window", () => ({
     Promise.resolve(() => {}),
   ),
   closeWindow: vi.fn<() => Promise<void>>(() => Promise.resolve()),
+  showWindow: vi.fn<() => Promise<void>>(() => Promise.resolve()),
 }));
 
 let backend: ReturnType<typeof fakeBackend>;

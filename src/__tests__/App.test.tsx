@@ -39,6 +39,7 @@ afterEach(() => {
   useProjectStore.setState(useProjectStore.getInitialState(), true);
   useTagStore.setState(useTagStore.getInitialState(), true);
   useTaskStore.setState(useTaskStore.getInitialState(), true);
+  document.body.style.backgroundColor = "";
 });
 
 /** Makes the command answer only when the returned function is called. */
@@ -82,6 +83,20 @@ describe("sidebar", () => {
 });
 
 describe("opening the app", () => {
+  it("shows the window in the background color of the page", async () => {
+    document.body.style.backgroundColor = "rgb(33, 31, 27)";
+
+    render(<App />);
+
+    await waitFor(() => expect(argumentsOf("show_window")).toEqual({ background: [33, 31, 27] }));
+  });
+
+  it("shows the window without a color when the page has none yet", async () => {
+    render(<App />);
+
+    await waitFor(() => expect(argumentsOf("show_window")).toEqual({ background: null }));
+  });
+
   it("shows the shape of the lists until their data arrive", async () => {
     const releases = ["list_projects", "list_tags", "list_tasks"].map(holdBack);
 

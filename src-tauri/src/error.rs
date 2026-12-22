@@ -46,6 +46,12 @@ impl From<db::Error> for CommandError {
     }
 }
 
+impl From<tauri::Error> for CommandError {
+    fn from(error: tauri::Error) -> Self {
+        Self::failed(error.to_string())
+    }
+}
+
 impl From<std::io::Error> for CommandError {
     fn from(error: std::io::Error) -> Self {
         db::Error::from(error).into()

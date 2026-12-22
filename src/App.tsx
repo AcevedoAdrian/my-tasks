@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { RouterProvider } from "react-router";
 
 import { DatabaseError } from "./components/DatabaseError";
+import { showWindow } from "./data/tauri/window";
 import { BackupsDialog } from "./features/backups/components/BackupsDialog";
 import { useBackupStore } from "./features/backups/store";
 import { useActorStore } from "./features/actors/store";
@@ -22,6 +23,11 @@ export function App() {
   const unavailable = useProjectStore((state) => state.unavailable);
   const loadBackupFailure = useBackupStore((state) => state.loadAutomaticFailure);
   const backupsOpen = useBackupStore((state) => state.open);
+
+  // Once there is something drawn, so that the window never shows up blank.
+  useEffect(() => {
+    void showWindow();
+  }, []);
 
   useEffect(() => {
     void load();
