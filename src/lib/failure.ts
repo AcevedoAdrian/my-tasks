@@ -1,8 +1,8 @@
-/** An action that failed and can be tried again. */
+/** Something that went wrong. It has `retry` when trying again can fix it. */
 export interface Failure {
   message: string;
   detail: string;
-  retry: () => void;
+  retry?: () => void;
 }
 
 export function errorDetail(error: unknown): string {

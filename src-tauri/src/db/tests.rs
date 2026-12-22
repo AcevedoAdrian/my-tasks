@@ -1,72 +1,18 @@
-use std::sync::atomic::{AtomicU32, Ordering};
-
 use tauri::async_runtime::block_on;
 
 use super::*;
 use crate::backups::BACKUPS_TO_KEEP;
-
-const DEFAULT_PROJECT: &str = "00000000-0000-4000-8000-000000000001";
-const NOW: &str = "2026-12-21T14:30:00.000Z";
-
-/// A data directory that is removed when the test ends.
-struct TempDir(PathBuf);
-
-impl TempDir {
-    fn new() -> Self {
-        static NEXT: AtomicU32 = AtomicU32::new(0);
-        let path = std::env::temp_dir().join(format!(
-            "mis-tareas-test-{}-{}",
-            std::process::id(),
-            NEXT.fetch_add(1, Ordering::Relaxed)
-        ));
-        let _ = fs::remove_dir_all(&path);
-        fs::create_dir_all(&path).unwrap();
-        Self(path)
-    }
-
-    fn location(&self) -> Location {
-        Location::new(&self.0, false)
-    }
-}
-
-impl Drop for TempDir {
-    fn drop(&mut self) {
-        let _ = fs::remove_dir_all(&self.0);
-    }
-}
+use crate::test_support::{DEFAULT_PROJECT, NOW, TempDir, count, insert_task};
 
 fn backups_of(location: &Location) -> Vec<PathBuf> {
     backups::list(&location.backups, location.backup_prefix).unwrap_or_default()
-}
-
-async fn count(pool: &SqlitePool, sql: &'static str) -> i64 {
-    sqlx::query_scalar(sql).fetch_one(pool).await.unwrap()
-}
-
-async fn insert_task(
-    pool: &SqlitePool,
-    id: &str,
-    project_id: &str,
-    as_number: Option<i64>,
-) -> Result<(), sqlx::Error> {
-    sqlx::query(
-        "INSERT INTO tasks (id, project_id, title, as_number, created_at, updated_at)
-         VALUES ($1, $2, 'Task', $3, $4, $4)",
-    )
-    .bind(id)
-    .bind(project_id)
-    .bind(as_number)
-    .bind(NOW)
-    .execute(pool)
-    .await
-    .map(|_| ())
 }
 
 #[test]
 fn creates_the_default_project_and_actor_types() {
     block_on(async {
         let dir = TempDir::new();
-        let pool = open(&dir.location()).await.unwrap();
+        let pool = open(&dir.location()).await.unwrap().pool;
 
         let default_projects = count(
             &pool,
@@ -83,13 +29,13 @@ fn keeps_the_data_when_opened_again() {
     block_on(async {
         let dir = TempDir::new();
         let location = dir.location();
-        let pool = open(&location).await.unwrap();
+        let pool = open(&location).await.unwrap().pool;
         insert_task(&pool, "a", DEFAULT_PROJECT, None)
             .await
             .unwrap();
         pool.close().await;
 
-        let pool = open(&location).await.unwrap();
+        let pool = open(&location).await.unwrap().pool;
 
         assert_eq!(count(&pool, "SELECT count(*) FROM tasks").await, 1);
         assert_eq!(count(&pool, "SELECT count(*) FROM projects").await, 1);
@@ -100,7 +46,7 @@ fn keeps_the_data_when_opened_again() {
 fn rolls_back_every_change_when_one_step_fails() {
     block_on(async {
         let dir = TempDir::new();
-        let pool = open(&dir.location()).await.unwrap();
+        let pool = open(&dir.location()).await.unwrap().pool;
 
         let mut transaction = pool.begin().await.unwrap();
         sqlx::query("UPDATE projects SET name = 'Changed'")
@@ -127,7 +73,7 @@ fn rolls_back_every_change_when_one_step_fails() {
 fn rejects_a_task_in_a_missing_project() {
     block_on(async {
         let dir = TempDir::new();
-        let pool = open(&dir.location()).await.unwrap();
+        let pool = open(&dir.location()).await.unwrap().pool;
 
         assert!(insert_task(&pool, "a", "missing", None).await.is_err());
     });
@@ -137,7 +83,7 @@ fn rejects_a_task_in_a_missing_project() {
 fn rejects_an_action_number_without_a_year() {
     block_on(async {
         let dir = TempDir::new();
-        let pool = open(&dir.location()).await.unwrap();
+        let pool = open(&dir.location()).await.unwrap().pool;
 
         assert!(
             insert_task(&pool, "a", DEFAULT_PROJECT, Some(1234))
@@ -151,7 +97,7 @@ fn rejects_an_action_number_without_a_year() {
 fn allows_reusing_the_name_of_a_deleted_record_only() {
     block_on(async {
         let dir = TempDir::new();
-        let pool = open(&dir.location()).await.unwrap();
+        let pool = open(&dir.location()).await.unwrap().pool;
         let insert = "INSERT INTO projects (id, name, name_key, created_at, updated_at)
                       VALUES ($1, 'Web', 'web', $2, $2)";
         sqlx::query(insert)
@@ -195,14 +141,14 @@ fn backs_up_once_a_day_with_the_data() {
     block_on(async {
         let dir = TempDir::new();
         let location = dir.location();
-        let pool = open(&location).await.unwrap();
+        let pool = open(&location).await.unwrap().pool;
         insert_task(&pool, "a", DEFAULT_PROJECT, None)
             .await
             .unwrap();
         pool.close().await;
 
-        open(&location).await.unwrap().close().await;
-        open(&location).await.unwrap().close().await;
+        open(&location).await.unwrap().pool.close().await;
+        open(&location).await.unwrap().pool.close().await;
 
         let backups = backups_of(&location);
         assert_eq!(backups.len(), 1);
@@ -216,8 +162,8 @@ fn backs_up_again_before_a_migration() {
     block_on(async {
         let dir = TempDir::new();
         let location = dir.location();
-        open(&location).await.unwrap().close().await;
-        let pool = open(&location).await.unwrap();
+        open(&location).await.unwrap().pool.close().await;
+        let pool = open(&location).await.unwrap().pool;
         assert_eq!(backups_of(&location).len(), 1);
 
         // Forget the history so the migration looks pending again.
@@ -232,11 +178,45 @@ fn backs_up_again_before_a_migration() {
 }
 
 #[test]
+fn opens_and_reports_it_when_the_daily_backup_fails() {
+    block_on(async {
+        let dir = TempDir::new();
+        let location = dir.location();
+        open(&location).await.unwrap().pool.close().await;
+        // A file where the folder of the backups should be.
+        fs::write(&location.backups, "").unwrap();
+
+        let database = Database::load(Location {
+            database: location.database.clone(),
+            backups: location.backups.clone(),
+            backup_prefix: location.backup_prefix,
+        })
+        .await;
+
+        assert!(database.pool().is_ok());
+        assert!(database.backup_failure().is_some());
+    });
+}
+
+#[test]
+fn reports_nothing_when_the_daily_backup_works() {
+    block_on(async {
+        let dir = TempDir::new();
+        let location = dir.location();
+        open(&location).await.unwrap().pool.close().await;
+
+        let opened = open(&location).await.unwrap();
+
+        assert!(opened.backup_failure.is_none());
+    });
+}
+
+#[test]
 fn keeps_only_the_newest_backups() {
     block_on(async {
         let dir = TempDir::new();
         let location = dir.location();
-        let pool = open(&location).await.unwrap();
+        let pool = open(&location).await.unwrap().pool;
         fs::create_dir_all(&location.backups).unwrap();
         for day in 1..=BACKUPS_TO_KEEP {
             let name = format!("mis-tareas_2000-01-0{day}_10-00-00.000.db");

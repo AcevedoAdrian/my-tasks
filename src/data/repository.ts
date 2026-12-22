@@ -19,6 +19,9 @@ export class DatabaseUnavailableError extends Error {
   }
 }
 
+/** The file chosen to restore is not a usable copy of this app's data. */
+export class InvalidBackupError extends Error {}
+
 export interface TaskCount {
   pending: number;
   completed: number;
@@ -90,4 +93,16 @@ export interface ActorRepository {
   renameType(id: string, name: string): Promise<void>;
   /** Only for types without actors. */
   deleteType(id: string): Promise<void>;
+}
+
+export interface BackupRepository {
+  /** Asks where to save a copy. `null` if the user cancels. */
+  chooseExportFile(): Promise<string | null>;
+  exportTo(path: string): Promise<void>;
+  /** Asks which copy to restore. `null` if the user cancels. */
+  chooseRestoreFile(): Promise<string | null>;
+  /** Replaces all the data. Returns where the replaced data were kept, if there were any. */
+  restoreFrom(path: string): Promise<string | null>;
+  /** Why today's automatic copy could not be made, if it could not. */
+  automaticBackupFailure(): Promise<string | null>;
 }

@@ -3,7 +3,7 @@ import { Button } from "./Button";
 interface Props {
   message: string;
   detail: string;
-  onRetry: () => void;
+  onRetry?: () => void;
   onDismiss: () => void;
 }
 
@@ -21,9 +21,11 @@ export function ErrorNotice({ message, detail, onRetry, onDismiss }: Props) {
       </details>
       <div className="mt-2 flex justify-end gap-2">
         <Button onClick={onDismiss}>Cerrar</Button>
-        <Button variant="primary" onClick={onRetry}>
-          Reintentar
-        </Button>
+        {onRetry && (
+          <Button variant="primary" onClick={onRetry}>
+            Reintentar
+          </Button>
+        )}
       </div>
     </div>
   );

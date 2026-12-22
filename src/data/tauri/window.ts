@@ -11,3 +11,8 @@ export function holdWindowClose(onAttempt: () => void): Promise<() => void> {
 export function closeWindow(): Promise<void> {
   return getCurrentWindow().destroy();
 }
+
+/** Loads the app again, so every screen reads the data from scratch. */
+export function reloadApp(): void {
+  window.location.reload();
+}

@@ -27,7 +27,7 @@ pub struct NewTag {
 
 #[tauri::command]
 pub async fn list_tags(database: State<'_, Database>) -> Result<Vec<Tag>, CommandError> {
-    list(database.pool()?).await
+    list(&database.pool()?).await
 }
 
 #[tauri::command]
@@ -44,7 +44,7 @@ pub async fn create_tag(
         name_key,
         color,
     };
-    create(database.pool()?, &tag).await
+    create(&database.pool()?, &tag).await
 }
 
 #[tauri::command]
@@ -61,7 +61,7 @@ pub async fn update_tag(
         name_key,
         color,
     };
-    update(database.pool()?, &tag).await
+    update(&database.pool()?, &tag).await
 }
 
 #[tauri::command]
@@ -69,12 +69,12 @@ pub async fn count_tag_tasks(
     database: State<'_, Database>,
     id: String,
 ) -> Result<i64, CommandError> {
-    count_tasks(database.pool()?, &id).await
+    count_tasks(&database.pool()?, &id).await
 }
 
 #[tauri::command]
 pub async fn delete_tag(database: State<'_, Database>, id: String) -> Result<(), CommandError> {
-    delete(database.pool()?, &id).await
+    delete(&database.pool()?, &id).await
 }
 
 async fn list(pool: &SqlitePool) -> Result<Vec<Tag>, CommandError> {

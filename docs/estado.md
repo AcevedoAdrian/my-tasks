@@ -1,10 +1,10 @@
 # Estado
 
-Última actualización: 21/12/2026
+Última actualización: 22/12/2026
 
 ## En curso
 
-Nada en curso. Sigue la etapa 7, respaldos, en la rama `feat/backup-ui`.
+Nada en curso en esta rama. Sigue la etapa 8, tema claro y oscuro, en la rama `feat/theme`.
 
 ## Hecho
 
@@ -30,12 +30,12 @@ Nada en curso. Sigue la etapa 7, respaldos, en la rama `feat/backup-ui`.
 - [x] Etapa 4 (código): vista Todas y vista de proyecto, bloc para crear y editar con proyecto y A/S, aviso de cambios sin guardar, completar y borrar con Deshacer, completadas, estados vacíos, y comandos en `src-tauri/src/tasks.rs`. Pasan 55 tests de TypeScript y 30 de Rust. Probada a mano en la app (21/12/2026) y llevada a `dev`.
 - [x] Etapa 5 (código): etiquetas en la barra lateral (crear, renombrar, cambiar el color y borrar), asignación desde el bloc con autocompletado, vista por etiqueta, filtro en el proyecto y comandos en `src-tauri/src/tags.rs`. La tarea y sus etiquetas se guardan en una sola transacción. La paleta tiene 8 colores (`src/features/tags/palette.ts`). Pasan 72 tests de TypeScript y 39 de Rust. Probada a mano en la app (21/12/2026) y llevada a `dev`.
 - [x] Etapa 6 (código): línea "Actores" en la barra lateral, lista agrupada por tipo con buscador, vista por actor, asignación desde el bloc con el cuadro "Nuevo actor", renombrar y borrar tipos, y comandos en `src-tauri/src/actors.rs`. La tarea, sus etiquetas, sus actores y los tipos nuevos se guardan en una sola transacción. El autocompletado y el asignar/quitar pasaron a ser comunes a etiquetas y actores (`Autocomplete.tsx`, `assignments.rs`). Pasan 87 tests de TypeScript y 48 de Rust. Probada a mano en la app (21/12/2026) y llevada a `dev`.
+- [x] Etapa 7 (código): botón "Respaldos" al pie de la barra lateral con **Exportar copia** y **Restaurar copia** (confirmación, copia de los datos actuales y recarga de la app), botón "Restaurar un respaldo" en la pantalla de error de la base, y aviso en pantalla si falla la copia automática del día. Comandos en `src-tauri/src/backups.rs`; `Database` ahora puede reemplazar la conexión con la app abierta. Pasan 102 tests de TypeScript y 63 de Rust. Probada a mano en la app (22/12/2026) y llevada a `dev`.
 
 ## Falta
 
 Una rama por etapa, en este orden:
 
-- [ ] 7. `feat/backup-ui`: botón "Respaldos" para exportar y restaurar
 - [ ] 8. `feat/theme`: revisión visual de tema claro y oscuro
 - [ ] 9. `build/rpm-package`: generar e instalar el `.rpm` en Fedora, lista de verificación y tag `v0.1.0`
 
@@ -43,8 +43,7 @@ El manejo de errores se hace en cada etapa.
 
 ## Problemas abiertos
 
-- La pantalla de error de la base todavía no ofrece restaurar un respaldo. Etapa 7.
-- Si falla el respaldo diario, solo se anota en la consola. Falta avisarlo en pantalla. Etapa 7.
+- Mientras se restaura, un comando que justo se esté ejecutando puede fallar con un error de la base cerrada. Es poco probable, porque el cuadro de Respaldos no deja hacer otra cosa, y se arregla volviendo a intentar.
 
 ## A definir cuando lleguemos
 

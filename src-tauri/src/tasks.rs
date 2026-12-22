@@ -107,7 +107,7 @@ pub async fn list_tasks(
     view: TaskView,
     completed: bool,
 ) -> Result<Vec<Task>, CommandError> {
-    list(database.pool()?, &view, completed).await
+    list(&database.pool()?, &view, completed).await
 }
 
 #[tauri::command]
@@ -115,7 +115,7 @@ pub async fn create_task(
     database: State<'_, Database>,
     task: TaskInput,
 ) -> Result<(), CommandError> {
-    create(database.pool()?, &task).await
+    create(&database.pool()?, &task).await
 }
 
 #[tauri::command]
@@ -123,27 +123,27 @@ pub async fn update_task(
     database: State<'_, Database>,
     task: TaskInput,
 ) -> Result<(), CommandError> {
-    update(database.pool()?, &task).await
+    update(&database.pool()?, &task).await
 }
 
 #[tauri::command]
 pub async fn complete_task(database: State<'_, Database>, id: String) -> Result<(), CommandError> {
-    complete(database.pool()?, &id).await
+    complete(&database.pool()?, &id).await
 }
 
 #[tauri::command]
 pub async fn reopen_task(database: State<'_, Database>, id: String) -> Result<(), CommandError> {
-    reopen(database.pool()?, &id).await
+    reopen(&database.pool()?, &id).await
 }
 
 #[tauri::command]
 pub async fn delete_task(database: State<'_, Database>, id: String) -> Result<(), CommandError> {
-    delete(database.pool()?, &id).await
+    delete(&database.pool()?, &id).await
 }
 
 #[tauri::command]
 pub async fn restore_task(database: State<'_, Database>, id: String) -> Result<(), CommandError> {
-    restore(database.pool()?, &id).await
+    restore(&database.pool()?, &id).await
 }
 
 /// Pending tasks come newest first; completed ones, last completed first.

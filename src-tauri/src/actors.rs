@@ -62,14 +62,14 @@ impl NewActor {
 
 #[tauri::command]
 pub async fn list_actors(database: State<'_, Database>) -> Result<Vec<Actor>, CommandError> {
-    list(database.pool()?).await
+    list(&database.pool()?).await
 }
 
 #[tauri::command]
 pub async fn list_actor_types(
     database: State<'_, Database>,
 ) -> Result<Vec<ActorType>, CommandError> {
-    list_types(database.pool()?).await
+    list_types(&database.pool()?).await
 }
 
 #[tauri::command]
@@ -80,7 +80,7 @@ pub async fn update_actor(
     name: String,
     name_key: String,
 ) -> Result<(), CommandError> {
-    update(database.pool()?, &id, &type_id, &name, &name_key).await
+    update(&database.pool()?, &id, &type_id, &name, &name_key).await
 }
 
 #[tauri::command]
@@ -88,12 +88,12 @@ pub async fn count_actor_tasks(
     database: State<'_, Database>,
     id: String,
 ) -> Result<i64, CommandError> {
-    count_tasks(database.pool()?, &id).await
+    count_tasks(&database.pool()?, &id).await
 }
 
 #[tauri::command]
 pub async fn delete_actor(database: State<'_, Database>, id: String) -> Result<(), CommandError> {
-    delete(database.pool()?, &id).await
+    delete(&database.pool()?, &id).await
 }
 
 #[tauri::command]
@@ -103,7 +103,7 @@ pub async fn rename_actor_type(
     name: String,
     name_key: String,
 ) -> Result<(), CommandError> {
-    rename_type(database.pool()?, &id, &name, &name_key).await
+    rename_type(&database.pool()?, &id, &name, &name_key).await
 }
 
 #[tauri::command]
@@ -111,7 +111,7 @@ pub async fn delete_actor_type(
     database: State<'_, Database>,
     id: String,
 ) -> Result<(), CommandError> {
-    delete_type(database.pool()?, &id).await
+    delete_type(&database.pool()?, &id).await
 }
 
 async fn list(pool: &SqlitePool) -> Result<Vec<Actor>, CommandError> {

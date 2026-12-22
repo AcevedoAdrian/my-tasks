@@ -175,7 +175,7 @@ fn reports_why_the_database_is_unavailable() {
     block_on(async {
         let location = crate::db::Location::new(std::path::Path::new("/dev/null"), false);
 
-        let database = Database::load(&location).await;
+        let database = Database::load(location).await;
 
         assert!(matches!(
             database.pool(),

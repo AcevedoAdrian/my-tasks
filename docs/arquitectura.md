@@ -11,7 +11,7 @@ Versiones verificadas el 16/12/2026; las de los paquetes y herramientas de Rust 
 | `tauri` / `tauri-build` (crates) | 2.13.1 / 2.8.1 | Núcleo y compilación de Tauri |
 | `sqlx` | 0.9.1 | Acceso a SQLite desde Rust |
 | `serde` | 1.0.230 | Datos entre TypeScript y Rust |
-| `tauri-plugin-dialog` | 2.9.0 | Elegir archivos al exportar y restaurar |
+| `tauri-plugin-dialog` | 2.9.0 | Elegir archivos al exportar y restaurar. Se usa desde Rust, sin el paquete de JavaScript ni permisos en `capabilities/` |
 | WebKitGTK (`webkit2gtk4.1`) | 2.54.3 | Webview del sistema en Linux |
 | rustfmt / Clippy | 1.11.0 / 0.1.100 | Formato y linter de Rust |
 | TypeScript | 7.0.2 | Lenguaje |
@@ -72,17 +72,18 @@ mis-tareas/
 │   │   │   └── __tests__/
 │   │   ├── tasks/              # Misma forma
 │   │   ├── tags/               # Misma forma, más palette.ts y suggestions.ts
-│   │   └── actors/             # Misma forma, más suggestions.ts
+│   │   ├── actors/             # Misma forma, más suggestions.ts
+│   │   └── backups/            # Botón y cuadro de Respaldos, y su store
 │   ├── lib/
 │   │   ├── names.ts            # Limpieza y comparación de nombres
 │   │   ├── removal.ts          # Aviso antes de borrar una etiqueta o un actor
-│   │   └── failure.ts          # Acciones que fallaron y se pueden reintentar
+│   │   └── failure.ts          # Avisos de lo que falló, con "Reintentar" cuando sirve
 │   ├── data/
 │   │   ├── repository.ts       # Interfaces, una por funcionalidad
 │   │   └── tauri/              # Implementación: llama a los comandos de Rust
 │   │       ├── command.ts      # Ejecuta un comando, valida la respuesta y traduce errores
 │   │       ├── names.ts        # Nombre y name_key que reciben los comandos
-│   │       └── window.ts       # Cierre de la ventana
+│   │       └── window.ts       # Cierre y recarga de la ventana
 │   ├── styles/
 │   │   └── index.css           # Tailwind
 │   ├── __tests__/              # Tests de lo que no es de ninguna feature (App)
@@ -95,7 +96,8 @@ mis-tareas/
 │   │   ├── lib.rs
 │   │   ├── db.rs               # Conexión y migraciones
 │   │   ├── db/tests.rs         # Tests de la base y los respaldos
-│   │   ├── backups.rs          # Respaldos, exportar y restaurar
+│   │   ├── backups.rs          # Respaldos automáticos, exportar, restaurar y selectores de archivo
+│   │   ├── backups/tests.rs
 │   │   ├── error.rs            # Errores que los comandos devuelven al frontend
 │   │   ├── projects.rs         # Comandos y SQL de cada funcionalidad
 │   │   ├── projects/tests.rs
@@ -105,7 +107,8 @@ mis-tareas/
 │   │   ├── tags/tests.rs
 │   │   ├── actors.rs           # Actores y sus tipos
 │   │   ├── actors/tests.rs
-│   │   └── assignments.rs      # Asignar y quitar, común a etiquetas y actores
+│   │   ├── assignments.rs      # Asignar y quitar, común a etiquetas y actores
+│   │   └── test_support.rs     # Solo para tests: carpeta temporal y datos de prueba
 │   ├── migrations/
 │   │   └── 001_init.sql
 │   ├── capabilities/           # Permisos de Tauri
@@ -195,6 +198,9 @@ deleted_at  opcional      updated_at                   PK (task_id, actor_id)
 | Respaldos automáticos | `backups/` en la misma carpeta (`backups-dev/` en desarrollo): uno por día al abrir y uno antes de cada migración. Se conservan los últimos 7 |
 
 - Actualizar el RPM no toca la base, porque está en la carpeta personal.
+- `Database` guarda la conexión detrás de un `RwLock`, porque restaurar reemplaza el archivo con la app abierta. Los comandos piden una copia de la conexión en cada llamada (`database.pool()`).
+- Restaurar: copia el archivo elegido a `<base>.restoring`, lo abre y le aplica las migraciones (así se comprueba que no está dañado, que es de esta app y que no es de una versión más nueva), guarda los datos actuales (con el prefijo `<nombre>-before-restore`, que no se mezcla con las copias diarias; si la base no abre, copia el archivo tal cual), cierra la conexión, borra `-wal` y `-shm`, reemplaza el archivo y vuelve a abrir. Si algo falla antes del reemplazo, no cambia nada.
+- Si falla la copia diaria, la app abre y el motivo queda en `Database` (comando `automatic_backup_failure`) para mostrarlo en pantalla.
 - La base se crea solo si no existe. Si existe y no se puede abrir, se muestra el error y nunca se crea una vacía encima.
 - Si falla una migración, se deshace, se muestra el error y la app no sigue.
 

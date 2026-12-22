@@ -32,7 +32,7 @@ pub enum TaskHandling {
 
 #[tauri::command]
 pub async fn list_projects(database: State<'_, Database>) -> Result<Vec<Project>, CommandError> {
-    list(database.pool()?).await
+    list(&database.pool()?).await
 }
 
 #[tauri::command]
@@ -42,7 +42,7 @@ pub async fn create_project(
     name: String,
     name_key: String,
 ) -> Result<(), CommandError> {
-    create(database.pool()?, &id, &name, &name_key).await
+    create(&database.pool()?, &id, &name, &name_key).await
 }
 
 #[tauri::command]
@@ -52,7 +52,7 @@ pub async fn rename_project(
     name: String,
     name_key: String,
 ) -> Result<(), CommandError> {
-    rename(database.pool()?, &id, &name, &name_key).await
+    rename(&database.pool()?, &id, &name, &name_key).await
 }
 
 #[tauri::command]
@@ -60,7 +60,7 @@ pub async fn count_project_tasks(
     database: State<'_, Database>,
     id: String,
 ) -> Result<TaskCount, CommandError> {
-    count_tasks(database.pool()?, &id).await
+    count_tasks(&database.pool()?, &id).await
 }
 
 #[tauri::command]
@@ -69,7 +69,7 @@ pub async fn delete_project(
     id: String,
     tasks: TaskHandling,
 ) -> Result<(), CommandError> {
-    delete(database.pool()?, &id, tasks).await
+    delete(&database.pool()?, &id, tasks).await
 }
 
 async fn list(pool: &SqlitePool) -> Result<Vec<Project>, CommandError> {

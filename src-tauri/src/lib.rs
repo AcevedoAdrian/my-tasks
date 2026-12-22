@@ -6,15 +6,18 @@ mod error;
 mod projects;
 mod tags;
 mod tasks;
+#[cfg(test)]
+mod test_support;
 
 use tauri::Manager;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
             let location = db::Location::new(&app.path().app_data_dir()?, tauri::is_dev());
-            let database = tauri::async_runtime::block_on(db::Database::load(&location));
+            let database = tauri::async_runtime::block_on(db::Database::load(location));
             app.manage(database);
             Ok(())
         })
@@ -43,6 +46,11 @@ pub fn run() {
             actors::delete_actor,
             actors::rename_actor_type,
             actors::delete_actor_type,
+            backups::choose_export_file,
+            backups::export_backup,
+            backups::choose_restore_file,
+            backups::restore_backup,
+            backups::automatic_backup_failure,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

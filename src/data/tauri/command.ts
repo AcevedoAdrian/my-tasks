@@ -1,11 +1,12 @@
 import { invoke } from "@tauri-apps/api/core";
 import { z } from "zod";
 
-import { DatabaseUnavailableError, DuplicateNameError } from "../repository";
+import { DatabaseUnavailableError, DuplicateNameError, InvalidBackupError } from "../repository";
 
 const commandErrorSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("duplicateName") }),
   z.object({ kind: z.literal("databaseUnavailable"), path: z.string(), detail: z.string() }),
+  z.object({ kind: z.literal("invalidBackup"), detail: z.string() }),
   z.object({ kind: z.literal("failed"), detail: z.string() }),
 ]);
 
@@ -16,6 +17,8 @@ function toError(thrown: unknown): Error {
       return new DuplicateNameError();
     case "databaseUnavailable":
       return new DatabaseUnavailableError(data.path, data.detail);
+    case "invalidBackup":
+      return new InvalidBackupError(data.detail);
     case "failed":
       return new Error(data.detail);
     default:

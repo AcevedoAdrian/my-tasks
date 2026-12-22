@@ -40,6 +40,8 @@ const argsSchema = z.object({
     })
     .optional(),
   completed: z.boolean().optional(),
+  destination: z.string().optional(),
+  source: z.string().optional(),
   task: taskSchema
     .pick({
       id: true,
@@ -70,6 +72,17 @@ export function fakeBackend() {
   ];
   const actors: Omit<Actor, "pendingCount">[] = [];
   const failures = new Set<string>();
+  const backups = {
+    /** What the file dialogs return: `null` is the user cancelling. */
+    exportFile: null as string | null,
+    restoreFile: null as string | null,
+    /** The copy of the replaced data, as the restore reports it. */
+    keptAt: "/datos/backups/mis-tareas-before-restore_2026-12-22.db" as string | null,
+    automaticFailure: null as string | null,
+    isInvalid: false,
+    exported: [] as string[],
+    restored: [] as string[],
+  };
   let created = 0;
 
   const stamp = () => new Date(Date.UTC(2026, 0, 1, 0, 0, ++created)).toISOString();
@@ -190,6 +203,16 @@ export function fakeBackend() {
         1,
       );
     },
+    choose_export_file: () => backups.exportFile,
+    export_backup: ({ destination = "" }) => backups.exported.push(destination),
+    choose_restore_file: () => backups.restoreFile,
+    restore_backup: ({ source = "" }) => {
+      if (backups.isInvalid)
+        throw { kind: "invalidBackup", detail: "it is not a copy of this app" };
+      backups.restored.push(source);
+      return backups.keptAt;
+    },
+    automatic_backup_failure: () => backups.automaticFailure,
     complete_task: ({ id }) => Object.assign(find(id) ?? {}, { completedAt: stamp() }),
     reopen_task: ({ id }) => Object.assign(find(id) ?? {}, { completedAt: null }),
     delete_task: ({ id }) => Object.assign(find(id) ?? {}, { deleted: true }),
@@ -201,5 +224,5 @@ export function fakeBackend() {
     return commands[command]?.(argsSchema.parse(args ?? {})) ?? null;
   });
 
-  return { tasks, add, tags, addTag, actors, addActor, types, failures };
+  return { tasks, add, tags, addTag, actors, addActor, types, failures, backups };
 }

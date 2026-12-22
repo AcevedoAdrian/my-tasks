@@ -167,8 +167,11 @@ Las tareas borradas no se cuentan. Una tarea con tres actores cuenta una vez en 
 
 ### Respaldos
 - La app hace una copia sola al abrir, una por día, y antes de cada actualización de la base. Conserva las últimas 7.
-- El botón **Respaldos**, al pie de la barra lateral, permite **Exportar** y **Restaurar** eligiendo el archivo.
-- Restaurar reemplaza todos los datos: pide confirmación y antes guarda una copia de los actuales.
+- El botón **Respaldos**, al pie de la barra lateral, permite **Exportar copia** y **Restaurar copia** eligiendo el archivo.
+- Al exportar, la app dice dónde quedó la copia. Si se cancela el selector de archivos, no pasa nada.
+- Restaurar reemplaza todos los datos. Después de elegir el archivo, pide confirmación mostrando su nombre; antes de reemplazar guarda una copia de los datos actuales, y al terminar dice dónde quedó. Al aceptar, la app se vuelve a cargar con los datos restaurados.
+- Un archivo que no es una copia de esta app, está dañado o es de una versión más nueva se rechaza sin cambiar nada.
+- Si falla la copia automática del día, la app abre igual y avisa abajo, sin botón de reintentar: se puede guardar una copia desde **Respaldos**.
 
 Las copias automáticas están en el mismo disco: protegen de errores, no de una falla del disco.
 
@@ -180,7 +183,9 @@ Las copias automáticas están en el mismo disco: protegen de errores, no de una
 | Falla una acción con varios cambios | No queda ninguno a medias |
 | Nombre repetido | Se marca junto al campo |
 | Falla completar, borrar o mover | La pantalla queda como estaba y aparece un aviso abajo, con "Reintentar" |
-| No se puede leer la base | Pantalla de error con la ruta del archivo y la opción de restaurar un respaldo |
+| No se puede leer la base | Pantalla de error con la ruta del archivo y el botón "Restaurar un respaldo" |
+| Falla la copia automática del día | La app abre y muestra un aviso con el detalle |
+| Falla exportar o restaurar | El cuadro de Respaldos sigue abierto y muestra el error. Restaurar no cambia nada si el archivo no sirve |
 
 Los mensajes van en español y sin jerga. El detalle técnico queda en "Ver detalle".
 
