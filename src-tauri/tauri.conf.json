@@ -28,6 +28,14 @@
   "bundle": {
     "active": true,
     "targets": ["rpm"],
-    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.png"]
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.png"],
+    "category": "Productivity",
+    "shortDescription": "Tareas de trabajo por proyecto",
+    "longDescription": "Aplicación de escritorio que reemplaza al cuaderno de tareas de trabajo: muestra qué hay pendiente en cada proyecto y permite marcar lo que ya está hecho.",
+    "linux": {
+      "rpm": {
+        "desktopTemplate": "linux/mis-tareas.desktop.hbs"
+      }
+    }
   }
 }

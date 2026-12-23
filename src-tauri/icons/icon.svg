@@ -1,4 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-  <rect x="32" y="32" width="448" height="448" rx="104" fill="#2563eb"/>
-  <path d="M148 266l72 72 148-156" fill="none" stroke="#fff" stroke-width="48" stroke-linecap="round" stroke-linejoin="round"/>
+<!-- Provisional: same drawing and colors as src/components/Logo.tsx, with a margin around it. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="-2 -2 36 36">
+  <rect width="32" height="32" rx="7" fill="#61593d"/>
+  <path d="M7 0h2v32H7a7 7 0 0 1-7-7V7a7 7 0 0 1 7-7z" fill="#c7965c"/>
+  <path d="M15 16.5l3.5 3.5 7-7.5" fill="none" stroke="#faf7f5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
