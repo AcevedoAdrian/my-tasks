@@ -16,7 +16,7 @@ Desarrollo                                  ← proyecto
 
 ## Estado
 
-En desarrollo, hacia la primera versión (`v0.1.0`). Ver [docs/estado.md](docs/estado.md).
+Primera versión: `v0.1.0`. Ver [docs/estado.md](docs/estado.md).
 
 ## Requisitos
 
@@ -55,13 +55,22 @@ La primera vez tarda más, porque compila la parte de Rust.
 | `bun run typecheck` | Chequeo de tipos con TypeScript |
 | `bun run build` | Build del frontend en `dist/` |
 
+## Cómo instalarla
+
+```sh
+bun run tauri build   # genera el RPM
+sudo dnf install ./src-tauri/target/release/bundle/rpm/mis-tareas-0.1.0-1.x86_64.rpm
+```
+
+Queda en el menú como **Mis tareas**. Para sacarla, `sudo dnf remove mis-tareas`: los datos no se borran, porque están en la carpeta personal.
+
+Antes de publicar una versión se recorre la [lista de verificación](docs/verificacion.md).
+
 ## Respaldos
 
-> La copia automática ya funciona. El botón para exportar y restaurar todavía no está implementado.
+La app guarda una copia por día en `~/.local/share/com.mistareas.desktop/backups/` (en desarrollo, `backups-dev/`). Desde el botón **Respaldos**, al pie de la barra lateral, se puede exportar una copia a otro lugar y restaurarla.
 
-La app guarda una copia por día en `~/.local/share/com.mistareas.desktop/backups/` (en desarrollo, `backups-dev/`). Desde el botón **Respaldos** se va a poder exportar y restaurar.
-
-Para restaurar a mano:
+Para restaurar a mano, si la app no abre:
 
 1. Cerrar la app.
 2. En `~/.local/share/com.mistareas.desktop/`, mover a otra carpeta `mis-tareas.db` y, si existen, los archivos `mis-tareas.db-wal`, `mis-tareas.db-shm` y `mis-tareas.db-journal`.
@@ -76,5 +85,6 @@ Para restaurar a mano:
 | Qué hace la app y qué no | [docs/producto.md](docs/producto.md) |
 | Tecnologías, estructura y modelo de datos | [docs/arquitectura.md](docs/arquitectura.md) |
 | Cómo se escribe el código y se usa git | [docs/convenciones.md](docs/convenciones.md) |
+| Qué se prueba a mano antes de una versión | [docs/verificacion.md](docs/verificacion.md) |
 | Qué queremos a futuro | [docs/roadmap.md](docs/roadmap.md) |
 | Por qué se decidió cada cosa | [docs/decisiones/](docs/decisiones/) |

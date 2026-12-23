@@ -33,6 +33,7 @@ Reglas para trabajar en `mis-tareas`, una app de escritorio de tareas (Tauri 2 +
 - `docs/arquitectura.md`: stack, estructura, modelo de datos
 - `docs/convenciones.md`: código limpio, SOLID, tests, git
 - `docs/guia-de-estilos.md`: colores, tipografía, íconos, componentes de la interfaz y cómo se aplican en el código
+- `docs/verificacion.md`: qué se prueba a mano con el RPM instalado
 - `docs/roadmap.md`: ideas a futuro
 - `docs/decisiones/001-tauri.md`: por qué Tauri
 - `docs/decisiones/002-sqlite-sin-orm.md`: por qué SQLite sin ORM y con el SQL en Rust

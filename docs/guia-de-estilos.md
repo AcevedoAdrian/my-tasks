@@ -59,7 +59,7 @@ Un cuaderno de tareas con un check en la portada: la app reemplaza al cuaderno d
 
 El mismo diseño va a ser la base del ícono de la app en el sistema operativo.
 
-Falta el archivo gráfico definitivo. Mientras tanto, la barra lateral usa un dibujo provisorio hecho con esta descripción (`src/components/Logo.tsx`).
+Falta el archivo gráfico definitivo. Mientras tanto, la barra lateral usa un dibujo provisorio hecho con esta descripción (`src/components/Logo.tsx`), y el ícono de la app usa el mismo (`src-tauri/icons/icon.svg`).
 
 ## 3. Paleta de colores
 
@@ -865,7 +865,7 @@ Cada cambio visual se prueba en la app de escritorio (WebKitGTK):
 ### Pendiente
 
 - [ ] Diseño gráfico definitivo del logo (hoy hay uno provisorio).
-- [ ] Ícono de la app para el sistema operativo.
+- [ ] Ícono definitivo de la app para el sistema operativo (hoy usa el logo provisorio).
 - [ ] Validación visual del tema oscuro y de sus botones.
 - [ ] Colores definitivos de las etiquetas en los dos temas.
 - [ ] Validación visual del bloc.

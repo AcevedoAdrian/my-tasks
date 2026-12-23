@@ -1,10 +1,10 @@
 # Estado
 
-Última actualización: 22/12/2026
+Última actualización: 23/12/2026
 
 ## En curso
 
-Ninguna etapa en curso. La próxima es la 10, `build/rpm-package`.
+Ninguna etapa en curso. La primera versión (`v0.1.0`) está terminada.
 
 ## Hecho
 
@@ -75,13 +75,17 @@ Ninguna etapa en curso. La próxima es la 10, `build/rpm-package`.
   - **Tests:** pasan 116 de TypeScript (5 nuevos: el skeleton al abrir, que no vuelve al cambiar de vista, el nombre del botón "+" y el color con que se pide mostrar la ventana, con y sin fondo en la página) y 63 de Rust. Que no haya destello, el "+" y la lista de sugerencias se verifican a mano, porque los tests no dibujan la pantalla.
   - Probada a mano en la app (22/12/2026) y llevada a `dev`.
 
+- [x] Etapa 10:
+  - **RPM:** `bun run tauri build` genera `mis-tareas-0.1.0-1.x86_64.rpm`, de 5,2 MB.
+  - **Menú:** aparece como "Mis tareas", con descripción, categoría y palabras de búsqueda, gracias a una plantilla propia (`src-tauri/linux/mis-tareas.desktop.hbs`).
+  - **Ícono:** el azul de la etapa 1 se reemplazó por el dibujo del logo de la barra lateral. Sigue siendo provisorio.
+  - **Documentación:** `verificacion.md` con la lista de verificación, instalación en el `README.md` y sección "Paquete" en `arquitectura.md`. El `README.md` ya no dice que falta exportar y restaurar.
+  - **Comprobado:** la entrada del menú es válida, y el ejecutable del paquete abre y crea su base en una carpeta de datos temporal. Pasan 116 tests de TypeScript y 63 de Rust.
+  - Instalada y recorrida a mano con `verificacion.md` (23/12/2026), llevada a `dev` y a `main` con el tag `v0.1.0`. La actualización sobre una versión anterior se puede probar recién con la segunda.
+
 ## Falta
 
-Una rama por etapa, en este orden:
-
-- [ ] 10. `build/rpm-package`: generar e instalar el `.rpm` en Fedora, lista de verificación (que incluya la ventana en 720×480 en los dos temas y la apertura sin destello) y tag `v0.1.0`
-
-El manejo de errores se hace en cada etapa.
+Las etapas de la primera versión están completas. Lo que sigue se define a partir del uso de la app; las ideas están en `roadmap.md`.
 
 ## Problemas abiertos
 
@@ -90,4 +94,3 @@ El manejo de errores se hace en cada etapa.
 ## A definir cuando lleguemos
 
 - Los pendientes de la guía de estilos: logo definitivo e ícono de la app, colores propios de las etiquetas y validación del tema oscuro (sección 19 de la guía).
-- La lista de verificación a mano de la app instalada. Etapa 10.

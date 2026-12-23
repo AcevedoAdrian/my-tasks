@@ -115,7 +115,9 @@ mis-tareas/
 │   ├── migrations/
 │   │   └── 001_init.sql
 │   ├── capabilities/           # Permisos de Tauri
-│   ├── icons/
+│   ├── icons/                  # Los PNG salen de icon.svg
+│   ├── linux/
+│   │   └── mis-tareas.desktop.hbs  # Entrada del menú que instala el RPM
 │   ├── build.rs
 │   ├── Cargo.toml
 │   ├── Cargo.lock
@@ -198,6 +200,12 @@ deleted_at  opcional      updated_at                   PK (task_id, actor_id)
 - Si la interfaz no la muestra, por ejemplo por un error al cargar, Rust la muestra igual 3 segundos después de que terminó de cargar la página (`on_page_load`). Así la app nunca queda abierta e invisible.
 - `show_window` es un comando propio, así que no hace falta darle permisos de ventana al frontend en `capabilities/`.
 - Mientras los stores no tienen datos, las listas muestran su skeleton: los de proyectos y etiquetas usan su `loaded`, y la lista de tareas usa `everLoaded`, que no vuelve a `false` al cambiar de vista. Así el skeleton aparece solo al abrir la app.
+
+## Paquete
+
+- `bun run tauri build` genera solo el RPM (`bundle.targets` en `tauri.conf.json`).
+- La entrada del menú tiene su propia plantilla (`src-tauri/linux/mis-tareas.desktop.hbs`), porque la de Tauri usa `productName` como nombre. `productName` queda en `mis-tareas`: de ahí salen el nombre del paquete y el del ejecutable.
+- Los PNG del ícono se generan con `bun run tauri icon src-tauri/icons/icon.svg -o <carpeta temporal>`. Se copian solo los cuatro que usa `tauri.conf.json`.
 
 ## Datos y respaldos
 
